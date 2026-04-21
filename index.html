@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inti Tea — Segmentación B2B · RFM</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F6F3EE;
+  --surface: #FFFFFF;
+  --surface2: #EEEBe4;
+  --border: rgba(50,40,20,0.10);
+  --border-md: rgba(50,40,20,0.18);
+  --text: #26200F;
+  --text2: #6A5F48;
+  --text3: #9C9080;
+  --accent: #B8913A;
+  --accent-bg: #FBF3E2;
+
+  --c-green: #3A6B3A; --c-green-bg: #EBF3E6; --c-green-t: #24451F;
+  --c-teal:  #1A6A58; --c-teal-bg:  #E2F1EC; --c-teal-t:  #0F4A3C;
+  --c-blue:  #1A4E80; --c-blue-bg:  #E3EEF8; --c-blue-t:  #103360;
+  --c-purple:#4A3A8A; --c-purple-bg:#EDEAF8; --c-purple-t:#322870;
+  --c-amber: #7A5010; --c-amber-bg: #FBF0DC; --c-amber-t: #5A3808;
+  --c-coral: #8A3A1A; --c-coral-bg: #FAE8E0; --c-coral-t: #6A280E;
+  --c-gray:  #5A5248; --c-gray-bg:  #EDEBE4; --c-gray-t:  #3A3630;
+
+  --r: 10px; --rl: 16px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.6}
+
+/* HEADER */
+.hdr{background:var(--text);color:var(--bg);padding:44px 48px 36px;position:relative;overflow:hidden}
+.hdr::before{content:'';position:absolute;top:-50px;right:-50px;width:260px;height:260px;border-radius:50%;border:1px solid rgba(184,145,58,.18)}
+.hdr::after{content:'';position:absolute;bottom:-70px;right:80px;width:160px;height:160px;border-radius:50%;border:1px solid rgba(184,145,58,.1)}
+.hdr-eye{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;font-weight:400}
+.hdr h1{font-family:'DM Serif Display',serif;font-size:34px;line-height:1.15;font-weight:400;color:#F6F3EE;margin-bottom:6px}
+.hdr-sub{color:rgba(246,243,238,.45);font-size:12px;font-weight:300}
+
+/* INSIGHT BANNER */
+.insight{background:var(--accent-bg);border:1px solid rgba(184,145,58,.25);border-radius:var(--rl);padding:16px 20px;margin:32px 48px 0;display:flex;gap:14px;align-items:flex-start}
+.insight-icon{width:20px;height:20px;border-radius:50%;background:var(--accent);flex-shrink:0;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.insight-icon svg{width:10px;height:10px;fill:white}
+.insight-text{font-size:13px;color:var(--text2);line-height:1.6}
+.insight-text strong{color:var(--text);font-weight:500}
+
+/* NAV */
+.nav{background:var(--surface);border-bottom:1px solid var(--border);display:flex;padding:0 48px;position:sticky;top:0;z-index:100;overflow-x:auto;gap:0}
+.ntab{padding:15px 18px;font-size:12px;font-weight:400;color:var(--text3);cursor:pointer;border:none;border-bottom:2px solid transparent;background:none;font-family:inherit;white-space:nowrap;transition:color .15s,border-color .15s}
+.ntab:hover{color:var(--text2)}
+.ntab.active{color:var(--text);border-bottom-color:var(--accent);font-weight:500}
+
+/* SECTIONS */
+.sec{display:none;padding:36px 48px;max-width:1080px;margin:0 auto}
+.sec.active{display:block}
+.s-eye{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:5px;font-weight:500}
+.s-title{font-family:'DM Serif Display',serif;font-size:24px;font-weight:400;margin-bottom:5px;line-height:1.2}
+.s-desc{color:var(--text2);font-size:13px;margin-bottom:28px;max-width:600px;line-height:1.6}
+
+/* KPI ROW */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:28px}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);padding:18px 20px}
+.kpi-lbl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
+.kpi-val{font-family:'DM Serif Display',serif;font-size:26px;font-weight:400;color:var(--text);line-height:1;margin-bottom:3px}
+.kpi-sub{font-size:11px;color:var(--text3)}
+
+/* CHART */
+.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:28px}
+.chart-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);padding:20px 22px}
+.chart-ttl{font-size:11px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px}
+.brow{display:grid;grid-template-columns:128px 1fr 80px;align-items:center;gap:8px;margin-bottom:7px}
+.brow:last-child{margin-bottom:0}
+.blbl{font-size:11px;color:var(--text2);text-align:right}
+.btrack{background:var(--surface2);border-radius:3px;height:6px;overflow:hidden}
+.bfill{height:100%;border-radius:3px}
+.bval{font-size:11px;color:var(--text2);font-weight:500}
+
+/* THRESHOLD */
+.thresh-row3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:28px}
+.tcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px}
+.tdim{font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin-bottom:8px}
+.trow{font-size:12px;color:var(--text);padding:4px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:6px}
+.trow:last-child{border-bottom:none}
+.trow span{color:var(--text3);font-size:11px}
+
+/* HALLAZGOS */
+.hall-grid{display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden}
+.hall-item{padding:18px 20px;border-right:1px solid var(--border)}
+.hall-item:last-child{border-right:none}
+.hall-num{font-family:'DM Serif Display',serif;font-size:28px;color:var(--text);margin-bottom:4px;line-height:1}
+.hall-txt{font-size:12px;color:var(--text2);line-height:1.5}
+
+/* BADGE */
+.badge{display:inline-block;font-size:10px;font-weight:500;padding:3px 9px;border-radius:20px;white-space:nowrap}
+
+/* SEG TABLE */
+.seg-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden;margin-bottom:24px}
+.seg-table{width:100%;border-collapse:collapse}
+.seg-table thead th{text-align:left;padding:9px 13px;font-size:10px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;background:var(--surface2);border-bottom:1px solid var(--border)}
+.seg-table tbody tr{cursor:pointer;transition:background .1s}
+.seg-table tbody tr.data-row:hover td{background:#F5F1EB}
+.seg-table tbody tr.data-row.open td{background:#F0EBE1}
+.seg-table tbody td{padding:10px 13px;border-bottom:1px solid var(--border);font-size:12px;vertical-align:middle}
+.seg-table tbody tr.expand-row td{padding:0;border-bottom:1px solid var(--border)}
+
+/* EXPAND PANEL - 4 cols: actions, metrics, channels, flows */
+.xpanel{display:none;grid-template-columns:1fr 1fr 1fr 1.4fr}
+.xpanel.open{display:grid}
+.xcol{padding:14px 16px;border-right:1px solid var(--border);background:#F0EBE1}
+.xcol:last-child{border-right:none}
+.xcol-ttl{font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);margin-bottom:9px}
+.xitem{font-size:11px;color:var(--text);padding:4px 0;border-bottom:1px solid rgba(50,40,20,.07);display:flex;gap:6px;align-items:flex-start;line-height:1.45}
+.xitem:last-child{border-bottom:none}
+.xdot{width:5px;height:5px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.xarrow{color:var(--text3);font-size:10px;flex-shrink:0;margin-top:2px}
+.ctag{display:inline-block;font-size:10px;padding:2px 6px;border-radius:4px;border:1px solid var(--border-md);color:var(--text2);margin:2px 2px 0 0}
+
+/* FLOW CARDS */
+.flow-cards{display:flex;flex-direction:column;gap:8px}
+.flow-card{background:var(--surface);border:1px solid var(--border-md);border-radius:var(--r);padding:10px 12px}
+.flow-badge{display:inline-block;font-size:9px;font-weight:500;padding:2px 7px;border-radius:20px;margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em}
+.flow-name{font-size:11px;font-weight:500;color:var(--text);margin-bottom:3px}
+.flow-goal{font-size:10px;color:var(--text2);margin-bottom:5px;line-height:1.4}
+.flow-steps{display:flex;flex-wrap:wrap;gap:3px}
+.flow-step{font-size:9px;background:var(--surface2);border-radius:3px;padding:2px 5px;color:var(--text3)}
+.flow-step-arrow{font-size:9px;color:var(--text3);align-self:center}
+
+/* MINI BAR */
+.mini-bar-wrap{display:flex;align-items:center;gap:5px}
+.mini-track{width:60px;height:4px;background:var(--surface2);border-radius:2px;flex-shrink:0;overflow:hidden}
+.mini-fill{height:100%;border-radius:2px}
+
+/* CRITERIA */
+.crit-thead{display:grid;grid-template-columns:155px 110px 130px 150px 1fr;padding:6px 16px;gap:8px}
+.crit-thead span{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;font-weight:500}
+.crit-block{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);margin-bottom:8px;overflow:hidden}
+.crit-head{display:grid;grid-template-columns:155px 110px 130px 150px 1fr;padding:11px 16px;cursor:pointer;gap:8px;align-items:center;transition:background .1s}
+.crit-head:hover{background:var(--surface2)}
+.crit-val{font-size:12px;font-weight:500;color:var(--text)}
+.crit-lbl{font-size:10px;color:var(--text3)}
+.crit-logic{font-size:11px;color:var(--text2);font-style:italic}
+.crit-body{display:none;border-top:1px solid var(--border);padding:14px 16px;background:var(--surface2)}
+.crit-body.open{display:block}
+.crit-rat{font-size:12px;color:var(--text2);line-height:1.65;margin-bottom:8px}
+.crit-edge{font-size:11px;color:var(--text3);padding-top:8px;border-top:1px solid var(--border);line-height:1.55}
+.crit-edge strong{color:var(--text2);font-weight:500}
+
+/* OBJECTIVES */
+.obj-block{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);margin-bottom:10px;overflow:hidden}
+.obj-hd{display:flex;align-items:center;gap:14px;padding:13px 18px;border-bottom:1px solid var(--border)}
+.obj-meta{flex:1}
+.obj-name{font-size:13px;font-weight:500;margin-bottom:2px}
+.obj-stats{font-size:11px;color:var(--text3)}
+.pritag{font-size:10px;font-weight:500;padding:3px 10px;border-radius:20px;white-space:nowrap}
+.obj-body{display:grid;grid-template-columns:1fr 1fr 1fr 1.4fr}
+.obj-col{padding:13px 16px;border-right:1px solid var(--border)}
+.obj-col:last-child{border-right:none}
+.obj-col-ttl{font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);margin-bottom:8px}
+.oitem{font-size:11px;color:var(--text);padding:4px 0;border-bottom:1px solid var(--border);display:flex;gap:6px;align-items:flex-start;line-height:1.45}
+.oitem:last-child{border-bottom:none}
+.odot{width:5px;height:5px;border-radius:50%;flex-shrink:0;margin-top:4px}
+
+/* CLIENT TABLE */
+.ctl{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.sinput{padding:7px 11px;border:1px solid var(--border-md);border-radius:var(--r);font-size:12px;font-family:inherit;color:var(--text);background:var(--surface);width:200px;outline:none}
+.sinput:focus{border-color:var(--accent)}
+.sselect{padding:7px 11px;border:1px solid var(--border-md);border-radius:var(--r);font-size:12px;font-family:inherit;color:var(--text);background:var(--surface);outline:none;cursor:pointer}
+.ct-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden}
+.ct{width:100%;border-collapse:collapse}
+.ct thead th{text-align:left;padding:9px 13px;font-size:10px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;background:var(--surface2);border-bottom:1px solid var(--border);cursor:pointer;user-select:none;white-space:nowrap}
+.ct thead th:hover{color:var(--text)}
+.ct thead th.sa::after{content:' ↑';color:var(--accent)}
+.ct thead th.sd::after{content:' ↓';color:var(--accent)}
+.ct tbody td{padding:8px 13px;border-bottom:1px solid var(--border);font-size:11px;color:var(--text)}
+.ct tbody tr:last-child td{border-bottom:none}
+.ct tbody tr:hover td{background:#F5F1EB}
+.pg{display:flex;gap:5px;justify-content:flex-end;margin-top:12px;align-items:center}
+.pbtn{padding:4px 10px;border:1px solid var(--border-md);border-radius:6px;background:var(--surface);font-size:11px;color:var(--text2);cursor:pointer;font-family:inherit;transition:background .1s}
+.pbtn:hover{background:var(--surface2)}
+.pbtn.active{background:var(--text);color:var(--bg);border-color:var(--text)}
+.pg-info{font-size:11px;color:var(--text3);margin-right:6px}
+
+/* FOOTER */
+footer{padding:28px 48px;border-top:1px solid var(--border);margin-top:32px}
+footer p{font-size:11px;color:var(--text3);line-height:1.6}
+
+@media(max-width:768px){
+  .hdr,.nav,.sec{padding-left:20px;padding-right:20px}
+  .insight{margin-left:20px;margin-right:20px}
+  .kpi-row{grid-template-columns:1fr 1fr}
+  .chart-grid,.thresh-row3,.hall-grid{grid-template-columns:1fr}
+  .obj-body,.xpanel.open{grid-template-columns:1fr}
+  .xcol,.obj-col{border-right:none;border-bottom:1px solid var(--border)}
+  .crit-thead{display:none}
+  .crit-head{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <p class="hdr-eye">Inti Tea · Canal B2B · Abril 2026</p>
+  <h1>Segmentación RFM<br><em>de clientes B2B</em></h1>
+  <p class="hdr-sub">342 cuentas · Diciembre 2024 – Abril 2026 · Umbrales ajustados a dinámica de stockeo B2B</p>
+</div>
+
+<div class="insight">
+  <div class="insight-icon"><svg viewBox="0 0 10 10"><path d="M5 1v4M5 7.5v.5" stroke="white" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg></div>
+  <p class="insight-text"><strong>Criterio de diseño:</strong> En B2B con stockeo periódico, el objetivo no es aumentar la frecuencia de compra — es aumentar el <strong>volumen y mix por pedido</strong>. Forzar recompras más frecuentes va contra la lógica de abastecimiento del cliente y puede generar fricción. Los umbrales de este análisis reflejan esa realidad: un ciclo de recompra de 74–120 días es sano. El riesgo empieza a los 120 días sin actividad.</p>
+</div>
+
+<nav class="nav">
+  <button class="ntab active" onclick="showSec('analisis',this)">Análisis de datos</button>
+  <button class="ntab" onclick="showSec('segmentos',this)">Segmentos y acciones</button>
+  <button class="ntab" onclick="showSec('criterios',this)">Criterios de clasificación</button>
+  <button class="ntab" onclick="showSec('objetivos',this)">Objetivos por segmento</button>
+  <button class="ntab" onclick="showSec('clientes',this)">Base de clientes</button>
+</nav>
+
+<!-- 01 ANÁLISIS -->
+<section class="sec active" id="sec-analisis">
+  <p class="s-eye">01 · Resultados</p>
+  <h2 class="s-title">Análisis de datos</h2>
+  <p class="s-desc">Métricas derivadas del historial real de órdenes B2B en Shopify. Todos los umbrales fueron calculados desde los datos, no desde benchmarks genéricos.</p>
+
+  <div class="kpi-row">
+    <div class="kpi"><p class="kpi-lbl">Clientes únicos</p><p class="kpi-val">342</p><p class="kpi-sub">últimos ~16 meses</p></div>
+    <div class="kpi"><p class="kpi-lbl">Revenue total</p><p class="kpi-val">$164M</p><p class="kpi-sub">ARS · período analizado</p></div>
+    <div class="kpi"><p class="kpi-lbl">Ticket promedio</p><p class="kpi-val">$163k</p><p class="kpi-sub">mediana: $113k · sin envío gratis</p></div>
+    <div class="kpi"><p class="kpi-lbl">Ciclo de recompra</p><p class="kpi-val">74 días</p><p class="kpi-sub">mediana real entre órdenes</p></div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-card"><p class="chart-ttl">Clientes por segmento</p><div id="ch-clients"></div></div>
+    <div class="chart-card"><p class="chart-ttl">Revenue por segmento</p><div id="ch-rev"></div></div>
+    <div class="chart-card"><p class="chart-ttl">Frecuencia de compra</p><div id="ch-freq"></div></div>
+    <div class="chart-card"><p class="chart-ttl">Recencia · Último pedido</p><div id="ch-rec"></div></div>
+  </div>
+
+  <p class="s-eye" style="margin-bottom:8px">Umbrales definidos desde los datos</p>
+  <div class="thresh-row3" style="margin-bottom:28px">
+    <div class="tcard">
+      <p class="tdim">Recencia</p>
+      <div class="trow">≤ 90 días <span>Activo</span></div>
+      <div class="trow">91 – 240 días <span>En riesgo</span></div>
+      <div class="trow">&gt; 240 días <span>Dormido</span></div>
+    </div>
+    <div class="tcard">
+      <p class="tdim">Frecuencia</p>
+      <div class="trow">1 orden <span>Nuevo / único</span></div>
+      <div class="trow">2 – 3 órdenes <span>Frecuencia media</span></div>
+      <div class="trow">4+ órdenes <span>Frecuencia alta</span></div>
+    </div>
+    <div class="tcard">
+      <p class="tdim">Ticket promedio por orden</p>
+      <div class="trow">&lt; $78.000 <span>Bajo (P25)</span></div>
+      <div class="trow">$78k – $188k <span>Medio</span></div>
+      <div class="trow">&gt; $188.000 <span>Alto (P75)</span></div>
+    </div>
+  </div>
+
+  <div class="hall-grid">
+    <div class="hall-item">
+      <p class="hall-num">50%</p>
+      <p class="hall-txt">de los clientes compró una sola vez. Problema de conversión a cliente recurrente, no de adquisición.</p>
+    </div>
+    <div class="hall-item">
+      <p class="hall-num">54%</p>
+      <p class="hall-txt">del revenue lo generan Champions y Leales — solo 68 cuentas. Son el núcleo que hay que proteger y hacer crecer.</p>
+    </div>
+    <div class="hall-item">
+      <p class="hall-num">$346k</p>
+      <p class="hall-txt">ticket promedio del segmento Alto potencial. 59 clientes que compran mucho pero poco seguido — la mayor oportunidad de revenue incremental.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 02 SEGMENTOS -->
+<section class="sec" id="sec-segmentos">
+  <p class="s-eye">02 · Segmentos</p>
+  <h2 class="s-title">Segmentos y acciones</h2>
+  <p class="s-desc">Evaluación en cascada: un cliente que cumple Champions no llega a Leales. Tocá una fila para ver acciones, métricas y los flows de comunicación sugeridos.</p>
+
+  <div class="seg-wrap">
+    <table class="seg-table">
+      <thead>
+        <tr>
+          <th>Segmento</th>
+          <th>Clientes</th>
+          <th>% base</th>
+          <th>Revenue</th>
+          <th>% rev.</th>
+          <th>Ticket prom.</th>
+          <th>Freq. prom.</th>
+        </tr>
+      </thead>
+      <tbody id="seg-tbody"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 03 CRITERIOS -->
+<section class="sec" id="sec-criterios">
+  <p class="s-eye">03 · Lógica</p>
+  <h2 class="s-title">Criterios de clasificación</h2>
+  <p class="s-desc">Umbrales ajustados a la dinámica de stockeo B2B: el ciclo de recompra sano es 74–120 días. El riesgo real empieza recién a los 120 días sin actividad. Tocá para ver el razonamiento.</p>
+  <div class="crit-thead">
+    <span>Segmento</span><span>Recencia</span><span>Frecuencia</span><span>Ticket</span><span>Lógica</span>
+  </div>
+  <div id="crit-list"></div>
+</section>
+
+<!-- 04 OBJETIVOS -->
+<section class="sec" id="sec-objetivos">
+  <p class="s-eye">04 · Estrategia</p>
+  <h2 class="s-title">Objetivos por segmento</h2>
+  <p class="s-desc">El objetivo central en todos los segmentos es <strong>más volumen y más líneas por pedido</strong>, no más pedidos. La frecuencia es señal de salud, no palanca de crecimiento.</p>
+  <div id="obj-list"></div>
+</section>
+
+<!-- 05 CLIENTES -->
+<section class="sec" id="sec-clientes">
+  <p class="s-eye">05 · Base</p>
+  <h2 class="s-title">Base de clientes</h2>
+  <p class="s-desc">342 clientes con segmento asignado según criterios ajustados a B2B. Buscá por nombre o filtrá por segmento.</p>
+  <div class="ctl">
+    <input class="sinput" id="csearch" placeholder="Buscar cliente..." oninput="filterC()">
+    <select class="sselect" id="cseg" onchange="filterC()">
+      <option value="">Todos los segmentos</option>
+      <option>Champions</option><option>Leales</option><option>Alto potencial</option>
+      <option>Nuevos</option><option>En riesgo</option><option>Dormidos</option><option>Bajo valor</option>
+    </select>
+    <select class="sselect" id="csort" onchange="filterC()">
+      <option value="total_revenue">Por revenue</option>
+      <option value="avg_ticket">Por ticket</option>
+      <option value="frequency">Por frecuencia</option>
+      <option value="recency">Por recencia</option>
+    </select>
+    <span id="ccount" style="font-size:11px;color:var(--text3)"></span>
+  </div>
+  <div class="ct-wrap">
+    <table class="ct">
+      <thead><tr>
+        <th>Cliente</th><th>Segmento</th><th>Revenue total</th>
+        <th>Ticket prom.</th><th>Órdenes</th><th>Recencia (días)</th><th>Ciclo prom.</th>
+      </tr></thead>
+      <tbody id="ct-tbody"></tbody>
+    </table>
+  </div>
+  <div class="pg" id="cpag"></div>
+</section>
+
+<footer><p>Datos: Shopify B2B · Dic 2024 – Abr 2026 · 342 clientes · Revenue ARS $164.002.034 · Segmentación ajustada a ciclo de stockeo B2B (sin envío gratis) · Generado 21/04/2026</p></footer>
+
+<script>
+const SC = {
+  'Champions':      {bg:'var(--c-green-bg)',t:'var(--c-green-t)',dot:'var(--c-green)'},
+  'Leales':         {bg:'var(--c-teal-bg)', t:'var(--c-teal-t)', dot:'var(--c-teal)'},
+  'Alto potencial': {bg:'var(--c-blue-bg)', t:'var(--c-blue-t)', dot:'var(--c-blue)'},
+  'Nuevos':         {bg:'var(--c-purple-bg)',t:'var(--c-purple-t)',dot:'var(--c-purple)'},
+  'En riesgo':      {bg:'var(--c-amber-bg)',t:'var(--c-amber-t)',dot:'var(--c-amber)'},
+  'Dormidos':       {bg:'var(--c-coral-bg)',t:'var(--c-coral-t)',dot:'var(--c-coral)'},
+  'Bajo valor':     {bg:'var(--c-gray-bg)', t:'var(--c-gray-t)', dot:'var(--c-gray)'},
+};
+
+const SEGS = [
+  {name:'Champions', clients:18, pct:5, revenue:49745275, revpct:30.3, ticket:397373, freq:7.4,
+   actions:['Upsell en cada pedido: incorporar líneas que no tienen aún','Proteger la relación: que no evalúen otros proveedores','Revisión de condiciones antes de que ellos lo pidan','Planificación conjunta: temporada, lanzamientos, promociones propias','Convertirlos en referentes del canal (recomendación activa)'],
+   metrics:['Ticket por orden: de $397k → $500k+','Mix: 3+ líneas distintas por pedido','Revenue por cuenta: +20% en 12 meses','0 bajas en próximos 12 meses'],
+   channels:['WhatsApp directo','Mail personalizado','Llamada o visita trimestral'],
+   flows:[
+     {label:'Klaviyo', color:'var(--c-purple-bg)', tcolor:'var(--c-purple-t)', name:'Pre-pedido de temporada', goal:'Que el cliente incorpore productos nuevos en su próximo stockeo sin necesidad de intervención comercial directa.', steps:['45 días antes de su ciclo','Mail: "Lo que se viene esta temporada"','Catálogo de novedades personalizado','Seguimiento WhatsApp si no abre el mail','Confirmación de pedido']},
+     {label:'WhatsApp', color:'var(--c-teal-bg)', tcolor:'var(--c-teal-t)', name:'Revisión anual de cuenta', goal:'Fortalecer la relación y negociar condiciones de volumen antes de que el cliente lo evalúe por iniciativa propia.', steps:['1 vez al año','Contacto proactivo del comercial','Llamada de planificación','Propuesta de condiciones por volumen','Acuerdo documentado por mail']}
+   ]},
+  {name:'Leales', clients:50, pct:15, revenue:38295535, revpct:23.4, ticket:107096, freq:6.8,
+   actions:['Ampliar mix: ofrecerles líneas que no tienen aún (cruzar con historial de SKUs)','Incentivar pedidos más grandes con beneficio por volumen','Material de exhibición y soporte para mejorar sell-out','Newsletter B2B mensual con tips de rotación y tendencias','Revisión de condiciones antes de que ellos lo pidan'],
+   metrics:['Ticket por orden: de $107k → $150k+','Mix: 2+ líneas distintas por pedido','Retención: 0 bajas en 12 meses'],
+   channels:['Mail segmentado','WhatsApp ocasional','Newsletter B2B mensual'],
+   flows:[
+     {label:'Klaviyo', color:'var(--c-purple-bg)', tcolor:'var(--c-purple-t)', name:'Expansión de mix', goal:'Que incorporen al menos una línea nueva en el próximo pedido, aumentando el ticket promedio sin forzar más frecuencia.', steps:['Trigger: pedido recibido','Esperar 3 días','Mail: "¿Ya conocés esta línea?"','Muestra de producto o descuento en 1er pedido de la nueva línea','Seguimiento 30 días después']},
+     {label:'Klaviyo', color:'var(--c-teal-bg)', tcolor:'var(--c-teal-t)', name:'Incentivo por volumen', goal:'Aumentar el ticket del siguiente pedido ofreciendo un beneficio concreto y acotado en el tiempo.', steps:['Trigger: llega a 74 días desde último pedido','Mail: "Tu próximo pedido tiene beneficio"','Oferta de bonificación por monto mínimo','Recordatorio a los 90 días si no compró','Cierre de la oferta a los 110 días']}
+   ]},
+  {name:'Alto potencial', clients:59, pct:17, revenue:27377492, revpct:16.7, ticket:346160, freq:1.3,
+   actions:['Diagnóstico: ¿por qué no repiten? ¿compran el resto en otro proveedor?','Propuesta de pedido regular con beneficio por consistencia','Kit de soporte para mejorar sell-out en su local','Seguimiento proactivo — no esperar que ellos inicien','Oferta de surtido diseñada para su canal (HoReCa vs gourmet)'],
+   metrics:['Lograr 2da orden dentro de 120 días del 1er pedido: objetivo 40%','Ticket 2do pedido: igual o mayor al primero','Llegar a 3 órdenes en 18 meses: objetivo 35%'],
+   channels:['WhatsApp proactivo (1 contacto/mes)','Mail con propuesta concreta','Llamada de diagnóstico'],
+   flows:[
+     {label:'WhatsApp + Mail', color:'var(--c-blue-bg)', tcolor:'var(--c-blue-t)', name:'Diagnóstico y reactivación', goal:'Entender el patrón de compra del cliente antes de hacer ninguna oferta. La primera acción es escuchar, no vender.', steps:['30 días sin 2da orden','WhatsApp: "¿Cómo fue la rotación?"','Según respuesta: propuesta de reabastecimiento','Mail con surtido recomendado','Seguimiento a los 60 días']},
+     {label:'Klaviyo', color:'var(--c-purple-bg)', tcolor:'var(--c-purple-t)', name:'Ciclo de reabastecimiento', goal:'Establecer un ritmo de compra predecible ofreciendo un beneficio por el segundo stockeo.', steps:['Trigger: 90 días sin 2da orden','Mail: "Es momento de reabastecerse"','Oferta concreta en ticket mínimo','Recordatorio a los 105 días','Si compra: pasarlo a seguimiento de Leales']}
+   ]},
+  {name:'Nuevos', clients:39, pct:11, revenue:4105462, revpct:2.5, ticket:105268, freq:1.0,
+   actions:['Contacto a los 15 días: ¿llegó bien? ¿cómo salió la venta?','Guía de surtido recomendado para su tipo de canal','Oferta de 2do pedido con beneficio de bienvenida','Asignar contacto comercial claro desde el inicio','Secuencia de onboarding: marca, líneas, cómo vender té premium'],
+   metrics:['2da orden dentro de 120 días: objetivo 35%','Ticket 2do pedido: igual o mayor al primero','% que avanza a Leales en 9 meses: objetivo 20%'],
+   channels:['Secuencia Klaviyo (onboarding)','WhatsApp a los 15 días','Mail con guía de surtido'],
+   flows:[
+     {label:'Klaviyo', color:'var(--c-purple-bg)', tcolor:'var(--c-purple-t)', name:'Onboarding B2B', goal:'Convertir la primera compra en una relación. El objetivo no es la segunda venta inmediata sino que el cliente entienda el portfolio y tenga un contacto claro.', steps:['Día 0: pedido confirmado','Día 3: Mail de bienvenida + guía de surtido','Día 15: WhatsApp "¿Cómo fue la recepción?"','Día 30: Mail con líneas que no probaron aún','Día 80: Recordatorio de reabastecimiento']},
+     {label:'WhatsApp', color:'var(--c-teal-bg)', tcolor:'var(--c-teal-t)', name:'Activación comercial', goal:'Asegurarse de que el cliente nuevo tiene todo lo que necesita para vender bien el producto y quiera repetir.', steps:['Día 15: contacto comercial activo','Escuchar cómo salió la primera rotación','Ofrecer material de exhibición o degustación','Proponer surtido complementario','Recordar beneficio de 2do pedido']}
+   ]},
+  {name:'En riesgo', clients:36, pct:11, revenue:19094258, revpct:11.6, ticket:124468, freq:3.7,
+   actions:['Llamada de reconexión: ¿qué pasó? ¿cambió algo en su negocio?','Oferta de reactivación puntual — condición especial por tiempo limitado','Revisión de precios o condiciones si la causa fue comercial','Pedido simplificado para bajar la barrera de recompra','Si no reactiva en 60 días → mover a Dormidos'],
+   metrics:['Tasa de reactivación en 60 días: objetivo 40%','Revenue recuperado: $5M+ ARS del segmento','% que vuelve a frecuencia regular: objetivo 25%'],
+   channels:['WhatsApp de reconexión (personal)','Mail con oferta específica','Llamada si no responde en 2 intentos'],
+   flows:[
+     {label:'WhatsApp + Mail', color:'var(--c-amber-bg)', tcolor:'var(--c-amber-t)', name:'Reconexión directa', goal:'Entender qué pasó antes de hacer ninguna oferta. Un cliente que venía comprando y se frenó tiene una razón — hay que encontrarla.', steps:['Trigger: 120 días sin compra','WhatsApp personal: "Hace un tiempo que no sabemos de vos"','Escuchar la respuesta','Si hay interés: oferta de reactivación','Si no responde: mail de seguimiento a los 7 días']},
+     {label:'Klaviyo', color:'var(--c-purple-bg)', tcolor:'var(--c-purple-t)', name:'Reactivación con novedad', goal:'Dar una razón concreta para volver que no sea un descuento puro — un producto nuevo o una línea que no conocían.', steps:['Trigger: 140 días sin compra','Mail: "Hay novedades que quizás no viste"','Destacar 2-3 productos nuevos o de temporada','Oferta acotada: beneficio si compra en 21 días','Si no reactiva: archivar del pipeline activo']}
+   ]},
+  {name:'Dormidos', clients:18, pct:5, revenue:6192405, revpct:3.8, ticket:119772, freq:2.8,
+   actions:['Determinar si siguen operando antes de cualquier contacto','Último intento con propuesta diferenciada (novedad, no descuento)','2 contactos máximo — sin insistencia','Si no hay respuesta: archivar del pipeline activo','Analizar patrón de abandono para mejorar retención futura'],
+   metrics:['Tasa de respuesta al contacto: objetivo 25%','Tasa de reactivación efectiva: objetivo 15%','Decisión tomada en ≤45 días: activo o archivado'],
+   channels:['1 mail + 1 WhatsApp (máximo)','Sin visita presencial','Archivar si no hay respuesta'],
+   flows:[
+     {label:'Mail + WhatsApp', color:'var(--c-coral-bg)', tcolor:'var(--c-coral-t)', name:'Último intento de recuperación', goal:'Un solo intento bien diseñado, con una propuesta nueva. Si no hay respuesta, el esfuerzo se cierra — sin insistencia que desgaste la marca.', steps:['Trigger: 240 días sin compra','Mail: propuesta con producto diferenciador','Esperar 7 días','Si no abre: WhatsApp personal (1 mensaje)','Sin respuesta en 14 días: archivar']},
+     {label:'Análisis', color:'var(--c-gray-bg)', tcolor:'var(--c-gray-t)', name:'Mapeo de abandono', goal:'Entender qué tienen en común los clientes que se pierden para mejorar la retención de segmentos activos antes de que lleguen a este punto.', steps:['Al cierre de cada trimestre','Revisar los archivados del período','¿Qué segmento tenían antes de dormirse?','¿Cuánto tiempo tardaron en caer?','Ajustar umbrales de En riesgo si hay patrón']}
+   ]},
+  {name:'Bajo valor', clients:122, pct:36, revenue:19191615, revpct:11.7, ticket:99930, freq:1.4,
+   actions:['Atención por canal digital: que puedan comprar sin fricción y sin intervención comercial','No destinar visita comercial presencial a este segmento','Definir e implementar pedido mínimo B2B rentable','Identificar los de ticket potencialmente alto y moverlos a Alto potencial','Comunicación masiva, no personalizada'],
+   metrics:['% que compra sin intervención comercial: objetivo 70%','Clientes reclasificados a Alto potencial: objetivo 10–15','Pedido mínimo B2B implementado: sí/no'],
+   channels:['Catálogo digital autogestión','Mail masivo (no personalizado)','Sin WhatsApp 1:1 salvo que estén comprando'],
+   flows:[
+     {label:'Klaviyo', color:'var(--c-purple-bg)', tcolor:'var(--c-purple-t)', name:'Reactivación masiva', goal:'Hacer una propuesta única al segmento completo con el menor esfuerzo posible. El objetivo es identificar cuáles tienen interés real sin gastar recursos en los que no.', steps:['1 envío masivo por trimestre','Mail: novedades + beneficio por primer pedido del trimestre','Quienes abren y no compran: 1 recordatorio','Quienes compran: mover a seguimiento personalizado','Sin segunda vuelta para quienes no reaccionan']},
+     {label:'Automatización', color:'var(--c-gray-bg)', tcolor:'var(--c-gray-t)', name:'Autogestión de pedidos', goal:'Reducir el costo de atención por cliente al mínimo posible habilitando la recompra sin necesidad de contacto comercial.', steps:['Configurar catálogo B2B en Shopify con precios mayoristas','Mail de bienvenida con link directo al catálogo','Recordatorio automático a los 90 días sin compra','Sin seguimiento manual hasta que compren','Si superan pedido mínimo: elevar a seguimiento activo']}
+   ]},
+];
+
+const CRIT = [
+  {name:'Champions',      r:'≤ 90 días', f:'≥ 4 órdenes', t:'> $188k',     logic:'Las tres en verde',
+   rat:'Para ser Champion tiene que cumplir las tres condiciones. Ampliamos la recencia a 90 días (antes 60) porque en B2B con stockeo cada 60-90 días un cliente puede estar perfectamente activo y sano sin haber comprado en los últimos 60. El umbral de 4 órdenes equivale a reabastecerse cada 4-5 meses durante el período analizado.',
+   edge:'Un cliente con 3 órdenes y ticket $600k queda en Alto potencial — tiene mucho volumen pero todavía no estableció la consistencia de un Champion. Vale un tratamiento diferenciado para convertirlo.'},
+  {name:'Leales',         r:'≤ 90 días', f:'≥ 3 órdenes', t:'Cualquier',    logic:'Activos y consistentes',
+   rat:'Activos y con patrón de recompra establecido. Bajamos el umbral de frecuencia a 3 órdenes (antes 4) porque en 16 meses de historial, 3 pedidos espaciados cada 5 meses es comportamiento leal real para un B2B que se stockea.',
+   edge:'El ticket no filtra acá. Un café que pide $80k cada 2 meses es más valioso a largo plazo que uno que pidió $400k una sola vez.'},
+  {name:'Alto potencial', r:'Cualquier', f:'≤ 2 órdenes', t:'> $188k',      logic:'Ticket alto, poca regularidad',
+   rat:'Ticket alto pero no establecieron un ciclo de recompra. La recencia no filtra acá porque incluso con 8 meses de silencio, un cliente con $346k de ticket promedio merece esfuerzo comercial diferenciado antes de declararlo dormido.',
+   edge:'Ojo con confundir Alto potencial con Dormidos: si tiene 2 órdenes pero la última fue hace 250 días, el criterio de Alto potencial gana porque el ticket justifica el intento.'},
+  {name:'Nuevos',         r:'≤ 120 días', f:'= 1 orden',  t:'Cualquier',    logic:'Primera compra reciente',
+   rat:'Ampliamos el umbral de recencia a 120 días (antes 90) porque en B2B un cliente nuevo puede tardar hasta 4 meses en volver a stockearse. Si lo marcamos como problema a los 90 días, estamos viendo un fantasma.',
+   edge:'Si tiene 1 orden y más de 120 días sin comprar, cae en Bajo valor. En ese punto ya pasó un ciclo y medio de recompra sin actividad — no es nuevo, es inactivo.'},
+  {name:'En riesgo',      r:'91–240 días', f:'≥ 2 órdenes', t:'Cualquier',  logic:'Historial activo, silencio largo',
+   rat:'El piso sube a 91 días (antes 61) porque hasta ese punto el silencio puede ser parte del ciclo normal de stockeo. A partir de los 91 días sin actividad en una cuenta con historial, sí hay señal real de alerta. El techo es 240 días.',
+   edge:'La clave es que tenga ≥2 órdenes. Un cliente con 1 orden y 5 meses de silencio nunca fue cliente recurrente — fue una prueba que no continuó. Eso es Bajo valor, no En riesgo.'},
+  {name:'Dormidos',       r:'> 240 días', f:'≥ 2 órdenes', t:'Cualquier',   logic:'Historial real, ausencia prolongada',
+   rat:'Subimos el umbral de dormido a 240 días (antes 180) para no declarar dormido a un cliente que simplemente tiene un ciclo de compra más largo. 240 días son más de 3 ciclos de recompra sin actividad — en ese punto la relación está genuinamente interrumpida.',
+   edge:'Son solo 18 clientes con este umbral ajustado. Mejor foco que con el umbral anterior que infló el segmento innecesariamente.'},
+  {name:'Bajo valor',     r:'Cualquier', f:'Cualquier',    t:'Cualquier',    logic:'No cumple ningún criterio anterior',
+   rat:'Segmento residual. Incluye 122 clientes — muchos son cuentas de prueba, compradores únicos sin potencial visible, o clientes con ticket tan bajo que el costo de atención supera el margen. El objetivo es reducir la atención manual a este segmento.',
+   edge:'Antes de descartar, vale cruzar con tipo de canal: algunos pueden ser negocios emergentes con potencial real. Si identificás 10-15 con ticket alto en su primera compra, son candidatos directos a Alto potencial.'},
+];
+
+const PRIOS = {
+  'Champions':'Prioridad 1 — proteger','Leales':'Prioridad 1 — hacer crecer',
+  'Alto potencial':'Prioridad 1 — convertir','Nuevos':'Prioridad 2 — activar',
+  'En riesgo':'Prioridad 2 — recuperar','Dormidos':'Prioridad 3 — intentar 1 vez','Bajo valor':'Prioridad 3 — eficientar',
+};
+
+// ── NAV ──
+function showSec(id, btn) {
+  document.querySelectorAll('.sec').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.ntab').forEach(t => t.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── CHARTS ──
+function brow(lbl, pct, val, color) {
+  return `<div class="brow"><div class="blbl">${lbl}</div><div class="btrack"><div class="bfill" style="width:${pct}%;background:${color}"></div></div><div class="bval">${val}</div></div>`;
+}
+function buildCharts() {
+  const maxC = Math.max(...SEGS.map(s=>s.clients));
+  const maxR = Math.max(...SEGS.map(s=>s.revenue));
+  let cc='', cr='';
+  SEGS.forEach(s=>{
+    const c=SC[s.name];
+    const fmt = v => v>=1e6?'$'+(v/1e6).toFixed(1)+'M':'$'+Math.round(v/1000)+'k';
+    cc += brow(s.name, s.clients/maxC*100, `${s.clients} (${s.pct}%)`, c.dot);
+    cr += brow(s.name, s.revenue/maxR*100, `${fmt(s.revenue)} (${s.revpct}%)`, c.dot);
+  });
+  document.getElementById('ch-clients').innerHTML = cc;
+  document.getElementById('ch-rev').innerHTML = cr;
+
+  const fd=[
+    {l:'1 orden',      v:172,pct:50,col:'var(--c-coral)'},
+    {l:'2–3 órdenes',  v:127,pct:37,col:'var(--c-amber)'},
+    {l:'4+ órdenes',   v:43, pct:13,col:'var(--c-green)'},
+  ];
+  const rd=[
+    {l:'≤90 días',       v:107,pct:31,col:'var(--c-green)'},
+    {l:'91–240 días',    v:80, pct:23,col:'var(--c-amber)'},
+    {l:'>240 días',      v:18, pct:5, col:'var(--c-coral)'},
+    {l:'1 sola compra',  v:137,pct:40,col:'var(--c-gray)'},
+  ];
+  document.getElementById('ch-freq').innerHTML = fd.map(d=>brow(d.l,d.pct*2,`${d.v} (${d.pct}%)`,d.col)).join('');
+  document.getElementById('ch-rec').innerHTML  = rd.map(d=>brow(d.l,d.pct*2.5,`${d.v} (${d.pct}%)`,d.col)).join('');
+}
+
+// ── SEGMENTOS TABLE ──
+function buildSegs() {
+  const tbody = document.getElementById('seg-tbody');
+  const maxR = Math.max(...SEGS.map(s=>s.revenue));
+  SEGS.forEach((s,i)=>{
+    const c = SC[s.name];
+    const fmt = v => '$'+Math.round(v/1000)+'k';
+    const barW = Math.round(s.revenue/maxR*100);
+
+    const tr = document.createElement('tr');
+    tr.className = 'data-row';
+    tr.innerHTML = `
+      <td><span class="badge" style="background:${c.bg};color:${c.t}">${s.name}</span></td>
+      <td style="font-weight:500">${s.clients}</td>
+      <td style="color:var(--text2)">${s.pct}%</td>
+      <td><div class="mini-bar-wrap"><div class="mini-track"><div class="mini-fill" style="width:${barW}%;background:${c.dot}"></div></div></div></td>
+      <td style="font-weight:500">${s.revpct}%</td>
+      <td>${fmt(s.ticket)}</td>
+      <td>${s.freq.toFixed(1)}x</td>
+    `;
+    tbody.appendChild(tr);
+
+    // expand row
+    const extr = document.createElement('tr');
+    extr.className = 'expand-row';
+    const acts = s.actions.map(a=>`<div class="xitem"><span class="xdot" style="background:${c.dot}"></span><span>${a}</span></div>`).join('');
+    const mets = s.metrics.map(m=>`<div class="xitem"><span class="xarrow">→</span><span>${m}</span></div>`).join('');
+    const chans = s.channels.map(ch=>`<span class="ctag">${ch}</span>`).join('');
+    const flows = s.flows.map(f=>`
+      <div class="flow-card">
+        <span class="flow-badge" style="background:${f.color};color:${f.tcolor}">${f.label}</span>
+        <p class="flow-name">${f.name}</p>
+        <p class="flow-goal">${f.goal}</p>
+        <div class="flow-steps">${f.steps.map((st,si)=>`<span class="flow-step">${st}</span>${si<f.steps.length-1?'<span class="flow-step-arrow">›</span>':''}`).join('')}</div>
+      </div>`).join('');
+
+    extr.innerHTML = `<td colspan="7" style="padding:0">
+      <div class="xpanel" id="xp-${i}">
+        <div class="xcol"><p class="xcol-ttl">Acciones recomendadas</p>${acts}</div>
+        <div class="xcol"><p class="xcol-ttl">Cómo medirlo</p>${mets}<p class="xcol-ttl" style="margin-top:12px">Canales</p>${chans}</div>
+        <div class="xcol" style="grid-column:span 1"><p class="xcol-ttl">Objetivo central del segmento</p>
+          <div style="font-size:12px;color:var(--text2);line-height:1.6;padding:4px 0">
+            ${s.name==='Champions'?'Aumentar el <strong>volumen por pedido</strong> y el <strong>mix de líneas</strong>. La frecuencia ya es óptima — el crecimiento viene de que cada stockeo sea más grande y diverso.':
+              s.name==='Leales'?'Subir el <strong>ticket por orden</strong> incorporando líneas que no tienen. No forzar más pedidos — el ciclo ya está establecido.':
+              s.name==='Alto potencial'?'Convertir la compra puntual en un <strong>ciclo de reabastecimiento regular</strong>. Primero entender por qué no repiten, luego hacer la propuesta.':
+              s.name==='Nuevos'?'Lograr la <strong>segunda compra</strong> antes de los 120 días. Ese es el único objetivo de este segmento — todo lo demás es secundario.':
+              s.name==='En riesgo'?'<strong>Entender qué pasó</strong> antes de hacer ninguna oferta. Un cliente que venía comprando y se frenó tiene una razón específica.':
+              s.name==='Dormidos'?'Un solo intento diferenciado. Si no responde, <strong>archivar sin culpa</strong> y aprender del patrón de abandono.':
+              'Reducir el <strong>costo de atención</strong> habilitando autogestión. Identificar los que tienen potencial real antes de descartarlos.'}
+          </div>
+        </div>
+        <div class="xcol"><p class="xcol-ttl">Flows sugeridos</p><div class="flow-cards">${flows}</div></div>
+      </div>
+    </td>`;
+    tbody.appendChild(extr);
+
+    tr.onclick = ()=>{
+      const panel = document.getElementById('xp-'+i);
+      const open = panel.classList.contains('open');
+      document.querySelectorAll('.xpanel').forEach(p=>p.classList.remove('open'));
+      document.querySelectorAll('.data-row').forEach(r=>r.classList.remove('open'));
+      if(!open){panel.classList.add('open');tr.classList.add('open');}
+    };
+  });
+}
+
+// ── CRITERIOS ──
+function buildCrit() {
+  const list = document.getElementById('crit-list');
+  CRIT.forEach((c,i)=>{
+    const col = SC[c.name];
+    const div = document.createElement('div');
+    div.className = 'crit-block';
+    div.innerHTML = `
+      <div class="crit-head" onclick="toggleCrit(${i})">
+        <div><span class="badge" style="background:${col.bg};color:${col.t}">${c.name}</span></div>
+        <div><p class="crit-val">${c.r}</p><p class="crit-lbl">recencia</p></div>
+        <div><p class="crit-val">${c.f}</p><p class="crit-lbl">frecuencia</p></div>
+        <div><p class="crit-val">${c.t}</p><p class="crit-lbl">ticket</p></div>
+        <div><p class="crit-logic">${c.logic}</p></div>
+      </div>
+      <div class="crit-body" id="cb-${i}">
+        <p class="crit-rat">${c.rat}</p>
+        <p class="crit-edge"><strong>Caso borde:</strong> ${c.edge}</p>
+      </div>`;
+    list.appendChild(div);
+  });
+}
+function toggleCrit(i){document.getElementById('cb-'+i).classList.toggle('open')}
+
+// ── OBJETIVOS ──
+function buildObj() {
+  const list = document.getElementById('obj-list');
+  SEGS.forEach(s=>{
+    const col = SC[s.name];
+    const acts = s.actions.map(a=>`<div class="oitem"><span class="odot" style="background:${col.dot}"></span><span>${a}</span></div>`).join('');
+    const mets = s.metrics.map(m=>`<div class="oitem"><span style="color:var(--text3);font-size:10px;flex-shrink:0;margin-top:3px">→</span><span>${m}</span></div>`).join('');
+    const chans = s.channels.map(c=>`<span class="ctag">${c}</span>`).join('');
+    const flows = s.flows.map(f=>`
+      <div class="flow-card">
+        <span class="flow-badge" style="background:${f.color};color:${f.tcolor}">${f.label}</span>
+        <p class="flow-name">${f.name}</p>
+        <p class="flow-goal">${f.goal}</p>
+        <div class="flow-steps">${f.steps.map((st,si)=>`<span class="flow-step">${st}</span>${si<f.steps.length-1?'<span class="flow-step-arrow">›</span>':''}`).join('')}</div>
+      </div>`).join('');
+    const stats = `${s.clients} clientes · ${s.revpct}% del revenue · ticket prom. $${Math.round(s.ticket/1000)}k`;
+    const div = document.createElement('div');
+    div.className = 'obj-block';
+    div.innerHTML = `
+      <div class="obj-hd">
+        <div class="obj-meta">
+          <p class="obj-name"><span class="badge" style="background:${col.bg};color:${col.t}">${s.name}</span></p>
+          <p class="obj-stats">${stats}</p>
+        </div>
+        <span class="pritag" style="background:${col.bg};color:${col.t}">${PRIOS[s.name]}</span>
+      </div>
+      <div class="obj-body">
+        <div class="obj-col"><p class="obj-col-ttl">Objetivos</p>${acts}</div>
+        <div class="obj-col"><p class="obj-col-ttl">Cómo medirlo</p>${mets}<p class="obj-col-ttl" style="margin-top:10px">Canales</p>${chans}</div>
+        <div class="obj-col"><p class="obj-col-ttl">Objetivo central</p>
+          <p style="font-size:12px;color:var(--text2);line-height:1.6">
+            ${s.name==='Champions'||s.name==='Leales'?'Más <strong>volumen y mix</strong> por pedido. La frecuencia ya está bien — el crecimiento viene de que cada orden sea más grande y diversa.':
+              s.name==='Alto potencial'?'Establecer un <strong>ciclo de reabastecimiento</strong>. Pasar de compra puntual a cuenta predecible.':
+              s.name==='Nuevos'?'<strong>Segunda compra</strong> antes de 120 días. Todo lo demás es secundario.':
+              s.name==='En riesgo'?'<strong>Entender qué frenó</strong> la compra. Primero escuchar, luego ofrecer.':
+              s.name==='Dormidos'?'Un intento bien hecho y <strong>decisión clara</strong>: activo o archivado.':
+              '<strong>Autogestión sin fricción</strong>. Reducir costo de atención al mínimo.'}
+          </p>
+        </div>
+        <div class="obj-col"><p class="obj-col-ttl">Flows</p><div class="flow-cards">${flows}</div></div>
+      </div>`;
+    list.appendChild(div);
+  });
+}
+
+// ── CLIENTS ──
+let allC=[], filtC=[], curPage=1;
+const PG=20;
+function loadC(){
+  allC=CLIENT_DATA;
+  filtC=[...allC].sort((a,b)=>b.total_revenue-a.total_revenue);
+  renderC();
+}
+function filterC(){
+  const q=document.getElementById('csearch').value.toLowerCase();
+  const seg=document.getElementById('cseg').value;
+  const sf=document.getElementById('csort').value;
+  filtC=allC.filter(c=>(!seg||c.segment===seg)&&(!q||c.name.toLowerCase().includes(q)));
+  filtC.sort((a,b)=>sf==='recency'?a[sf]-b[sf]:b[sf]-a[sf]);
+  curPage=1;
+  renderC();
+}
+function renderC(){
+  const tb=document.getElementById('ct-tbody');
+  const start=(curPage-1)*PG;
+  const pg=filtC.slice(start,start+PG);
+  document.getElementById('ccount').textContent=`${filtC.length} clientes`;
+  tb.innerHTML='';
+  pg.forEach(c=>{
+    const col=SC[c.segment];
+    const rc=c.recency<=90?'color:var(--c-green)':c.recency<=240?'color:var(--c-amber)':'color:var(--c-coral)';
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td style="font-weight:500;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.name}</td>
+      <td><span class="badge" style="background:${col.bg};color:${col.t};font-size:9px">${c.segment}</span></td>
+      <td>$${c.total_revenue.toLocaleString('es-AR')}</td>
+      <td>$${c.avg_ticket.toLocaleString('es-AR')}</td>
+      <td>${c.frequency}</td>
+      <td style="${rc}">${c.recency}</td>
+      <td style="color:var(--text3)">${c.avg_gap?c.avg_gap+' días':'—'}</td>`;
+    tb.appendChild(tr);
+  });
+  buildPag();
+}
+function buildPag(){
+  const total=Math.ceil(filtC.length/PG);
+  const pg=document.getElementById('cpag');
+  pg.innerHTML='';
+  if(total<=1) return;
+  pg.innerHTML=`<span class="pg-info">Pág. ${curPage} de ${total}</span>`;
+  if(curPage>1){const b=document.createElement('button');b.className='pbtn';b.textContent='←';b.onclick=()=>{curPage--;renderC()};pg.appendChild(b);}
+  const s=Math.max(1,curPage-2), e=Math.min(total,s+4);
+  for(let i=s;i<=e;i++){const b=document.createElement('button');b.className='pbtn'+(i===curPage?' active':'');b.textContent=i;const p=i;b.onclick=()=>{curPage=p;renderC()};pg.appendChild(b);}
+  if(curPage<total){const b=document.createElement('button');b.className='pbtn';b.textContent='→';b.onclick=()=>{curPage++;renderC()};pg.appendChild(b);}
+}
+
+buildCharts();buildSegs();buildCrit();buildObj();loadC();
+</script>
+<script>
+const CLIENT_DATA=[{"email": "bullcafedeespecialidad@gmail.com", "name": "Bull Café de especialidad", "recency": 0, "frequency": 2, "avg_ticket": 82991, "total_revenue": 165983, "last_date": "2026-04-21", "avg_gap": 169.0, "segment": "Bajo valor"}, {"email": "gonzalo@fika.com.ar", "name": "Fika Ritual Urbano", "recency": 0, "frequency": 21, "avg_ticket": 153147, "total_revenue": 3216081, "last_date": "2026-04-21", "avg_gap": 22.9, "segment": "Leales"}, {"email": "petricorcafebistro@gmail.com", "name": "CAFE PETRICOR", "recency": 0, "frequency": 2, "avg_ticket": 41600, "total_revenue": 83200, "last_date": "2026-04-21", "avg_gap": 33.0, "segment": "Bajo valor"}, {"email": "4gustinrodriguez@gmail.com", "name": "José Santos Rodriguez", "recency": 0, "frequency": 5, "avg_ticket": 233709, "total_revenue": 1168546, "last_date": "2026-04-21", "avg_gap": 73.5, "segment": "Champions"}, {"email": "chocopalermo@gmail.com", "name": "CHOCOPALERMO SA", "recency": 1, "frequency": 1, "avg_ticket": 88875, "total_revenue": 88875, "last_date": "2026-04-20", "avg_gap": null, "segment": "Nuevos"}, {"email": "dobledemiga@gmail.com", "name": "DOBLEDEMIGA S.R.L", "recency": 1, "frequency": 3, "avg_ticket": 64575, "total_revenue": 193725, "last_date": "2026-04-20", "avg_gap": 108.0, "segment": "Leales"}, {"email": "livmarkett@gmail.com", "name": "liv market", "recency": 1, "frequency": 4, "avg_ticket": 139809, "total_revenue": 559236, "last_date": "2026-04-20", "avg_gap": 59.7, "segment": "Leales"}, {"email": "administracion@tuestecafeteria.com", "name": "Tueste", "recency": 1, "frequency": 15, "avg_ticket": 54389, "total_revenue": 815835, "last_date": "2026-04-20", "avg_gap": 27.5, "segment": "Leales"}, {"email": "administracion@barlosgalgos.com.ar", "name": "EL TREN MIXTO SRL", "recency": 1, "frequency": 9, "avg_ticket": 112195, "total_revenue": 1009751, "last_date": "2026-04-20", "avg_gap": 53.2, "segment": "Leales"}, {"email": "brika.adm@gmail.com", "name": "BKP SRL", "recency": 1, "frequency": 9, "avg_ticket": 225444, "total_revenue": 2029000, "last_date": "2026-04-20", "avg_gap": 17.5, "segment": "Champions"}, {"email": "ortizlautaro86@gmail.com", "name": "Gabriela Ortiz", "recency": 2, "frequency": 3, "avg_ticket": 260638, "total_revenue": 781914, "last_date": "2026-04-19", "avg_gap": 19.0, "segment": "Leales"}, {"email": "cloelincoln41@gmail.com", "name": "Cloe Sociedad Simple", "recency": 3, "frequency": 5, "avg_ticket": 241901, "total_revenue": 1209505, "last_date": "2026-04-18", "avg_gap": 93.0, "segment": "Champions"}, {"email": "mariacarillo202288@gmail.com", "name": "Green dietetica", "recency": 3, "frequency": 1, "avg_ticket": 25251, "total_revenue": 25251, "last_date": "2026-04-18", "avg_gap": null, "segment": "Nuevos"}, {"email": "natali_bernardi@hotmail.com", "name": "Punto Terra", "recency": 4, "frequency": 2, "avg_ticket": 96851, "total_revenue": 193701, "last_date": "2026-04-17", "avg_gap": 26.0, "segment": "Bajo valor"}, {"email": "scaprotta@gmail.com", "name": "central cafe", "recency": 4, "frequency": 1, "avg_ticket": 163512, "total_revenue": 163512, "last_date": "2026-04-17", "avg_gap": null, "segment": "Nuevos"}, {"email": "nes@mensis.com.ar", "name": "Nicolas Sciannameo", "recency": 4, "frequency": 5, "avg_ticket": 114640, "total_revenue": 573198, "last_date": "2026-04-17", "avg_gap": 114.8, "segment": "Leales"}, {"email": "andrea_marina_rio@hotmail.com", "name": "Roberto Chenlo Briones", "recency": 5, "frequency": 1, "avg_ticket": 163667, "total_revenue": 163667, "last_date": "2026-04-16", "avg_gap": null, "segment": "Nuevos"}, {"email": "compras2@entresano.com", "name": "ENTRESANO", "recency": 5, "frequency": 6, "avg_ticket": 1299796, "total_revenue": 7798778, "last_date": "2026-04-16", "avg_gap": 12.6, "segment": "Champions"}, {"email": "administracion@solcomunicaciones.com.ar", "name": "GRUPO SOL COMUNICACIONES SA", "recency": 5, "frequency": 3, "avg_ticket": 57093, "total_revenue": 171278, "last_date": "2026-04-16", "avg_gap": 214.5, "segment": "Leales"}, {"email": "somosmochicafe@gmail.com", "name": "Mochi Cafe", "recency": 5, "frequency": 2, "avg_ticket": 103997, "total_revenue": 207995, "last_date": "2026-04-16", "avg_gap": 76.0, "segment": "Bajo valor"}, {"email": "hola@casadingo.com.ar", "name": "Casa Dingo", "recency": 5, "frequency": 14, "avg_ticket": 119116, "total_revenue": 1667622, "last_date": "2026-04-16", "avg_gap": 27.5, "segment": "Leales"}, {"email": "compras+5@ggcasacuatro.com", "name": "Muta Devoto", "recency": 6, "frequency": 1, "avg_ticket": 89430, "total_revenue": 89430, "last_date": "2026-04-15", "avg_gap": null, "segment": "Nuevos"}, {"email": "compras+6@ggcasacuatro.com", "name": "Muta Saavedra", "recency": 6, "frequency": 1, "avg_ticket": 89430, "total_revenue": 89430, "last_date": "2026-04-15", "avg_gap": null, "segment": "Nuevos"}, {"email": "lemondelimarket@gmail.com", "name": "Karina Rambaldi", "recency": 6, "frequency": 8, "avg_ticket": 290384, "total_revenue": 2323068, "last_date": "2026-04-15", "avg_gap": 59.1, "segment": "Champions"}, {"email": "sectorcompras.ngtrenes@gmail.com", "name": "POLO HOUSE", "recency": 6, "frequency": 1, "avg_ticket": 67947, "total_revenue": 67947, "last_date": "2026-04-15", "avg_gap": null, "segment": "Nuevos"}, {"email": "labordalesa2002@yahoo.com.ar", "name": "La Bordalesa Vinoteca", "recency": 6, "frequency": 2, "avg_ticket": 421568, "total_revenue": 843136, "last_date": "2026-04-15", "avg_gap": 281.0, "segment": "Alto potencial"}, {"email": "amayamariabelen37@gmail.com", "name": "amaya maria belen", "recency": 6, "frequency": 1, "avg_ticket": 178932, "total_revenue": 178932, "last_date": "2026-04-15", "avg_gap": null, "segment": "Nuevos"}, {"email": "josesupera@hotmail.com", "name": "Logia cafe", "recency": 7, "frequency": 1, "avg_ticket": 69981, "total_revenue": 69981, "last_date": "2026-04-14", "avg_gap": null, "segment": "Nuevos"}, {"email": "pauladpanzitta1@gmail.com", "name": "Paula Daniela Panzitta", "recency": 7, "frequency": 1, "avg_ticket": 62391, "total_revenue": 62391, "last_date": "2026-04-14", "avg_gap": null, "segment": "Nuevos"}, {"email": "noeliavillar34@gmail.com", "name": "Metamorfosis.cent", "recency": 7, "frequency": 1, "avg_ticket": 187078, "total_revenue": 187078, "last_date": "2026-04-14", "avg_gap": null, "segment": "Nuevos"}, {"email": "laura_bruera@hotmail.com", "name": "Las Hortensias", "recency": 7, "frequency": 1, "avg_ticket": 317916, "total_revenue": 317916, "last_date": "2026-04-14", "avg_gap": null, "segment": "Alto potencial"}, {"email": "baricafeok@gmail.com", "name": "Nicolas Scattone", "recency": 7, "frequency": 7, "avg_ticket": 98367, "total_revenue": 688570, "last_date": "2026-04-14", "avg_gap": 69.5, "segment": "Leales"}, {"email": "pantenegro@hotmail.com", "name": "Magnolia Home", "recency": 8, "frequency": 6, "avg_ticket": 37407, "total_revenue": 224445, "last_date": "2026-04-13", "avg_gap": 13.4, "segment": "Leales"}, {"email": "gabyboriglio77@gmail.com", "name": "Bien Querer", "recency": 8, "frequency": 8, "avg_ticket": 96077, "total_revenue": 768618, "last_date": "2026-04-13", "avg_gap": 38.0, "segment": "Leales"}, {"email": "jonifau@hotmail.com", "name": "Almenblu Point Castelar", "recency": 8, "frequency": 1, "avg_ticket": 324063, "total_revenue": 324063, "last_date": "2026-04-13", "avg_gap": null, "segment": "Alto potencial"}, {"email": "compras@scarlett.com.ar", "name": "95383683", "recency": 8, "frequency": 6, "avg_ticket": 100581, "total_revenue": 603486, "last_date": "2026-04-13", "avg_gap": 89.6, "segment": "Leales"}, {"email": "guzmanelisabet2491@gmail.com", "name": "Rocha tienda de café", "recency": 8, "frequency": 4, "avg_ticket": 54863, "total_revenue": 219451, "last_date": "2026-04-13", "avg_gap": 50.0, "segment": "Leales"}, {"email": "terrakakaw@gmail.com", "name": "Terrakakaw", "recency": 8, "frequency": 2, "avg_ticket": 220907, "total_revenue": 441814, "last_date": "2026-04-13", "avg_gap": 214.0, "segment": "Alto potencial"}, {"email": "passionne20@gmail.com", "name": "PASSIONNE", "recency": 10, "frequency": 1, "avg_ticket": 236490, "total_revenue": 236490, "last_date": "2026-04-11", "avg_gap": null, "segment": "Alto potencial"}, {"email": "mvanesadominguez0@gmail.com", "name": "Eden Té", "recency": 10, "frequency": 1, "avg_ticket": 244813, "total_revenue": 244813, "last_date": "2026-04-11", "avg_gap": null, "segment": "Alto potencial"}, {"email": "marco@inti-tea.com", "name": "Marco Casarotti", "recency": 10, "frequency": 2, "avg_ticket": 3478, "total_revenue": 6956, "last_date": "2026-04-11", "avg_gap": 1.0, "segment": "Bajo valor"}, {"email": "cantinadelreymdp@gmail.com", "name": "25215469", "recency": 11, "frequency": 1, "avg_ticket": 195359, "total_revenue": 195359, "last_date": "2026-04-10", "avg_gap": null, "segment": "Alto potencial"}, {"email": "wudhausk@gmail.com", "name": "Nordic Café Argentina SRl", "recency": 12, "frequency": 5, "avg_ticket": 307503, "total_revenue": 1537514, "last_date": "2026-04-09", "avg_gap": 101.8, "segment": "Champions"}, {"email": "almacen.deideas@yahoo.com.ar", "name": "ALmacen de ideas", "recency": 13, "frequency": 2, "avg_ticket": 346837, "total_revenue": 693674, "last_date": "2026-04-08", "avg_gap": 261.0, "segment": "Alto potencial"}, {"email": "admmaleza825@gmail.com", "name": "Puerto Pireo SA", "recency": 13, "frequency": 8, "avg_ticket": 449316, "total_revenue": 3594529, "last_date": "2026-04-08", "avg_gap": 50.0, "segment": "Champions"}, {"email": "antonella@ruffocoffee.com", "name": "Ruffo Coffee", "recency": 13, "frequency": 5, "avg_ticket": 166834, "total_revenue": 834171, "last_date": "2026-04-08", "avg_gap": 77.0, "segment": "Leales"}, {"email": "puertocallaocafe@gmail.com", "name": "LLAOCA SRL", "recency": 13, "frequency": 12, "avg_ticket": 102423, "total_revenue": 1229073, "last_date": "2026-04-08", "avg_gap": 35.5, "segment": "Leales"}, {"email": "cristianandersen16@gmail.com", "name": "ANDERSEN CRISTIAN Y ANDERSEN YAMILA", "recency": 14, "frequency": 2, "avg_ticket": 160410, "total_revenue": 320821, "last_date": "2026-04-07", "avg_gap": 19.0, "segment": "Bajo valor"}, {"email": "5entidoschocolates@gmail.com", "name": "5entidos delikatessen", "recency": 14, "frequency": 2, "avg_ticket": 261289, "total_revenue": 522578, "last_date": "2026-04-07", "avg_gap": 176.0, "segment": "Alto potencial"}, {"email": "florenciamarianacardozo@gmail.com", "name": "galicia ex hsbc", "recency": 14, "frequency": 3, "avg_ticket": 41766, "total_revenue": 125299, "last_date": "2026-04-07", "avg_gap": 105.5, "segment": "Leales"}, {"email": "borealcafe.ba@gmail.com", "name": "Martin Di Lullo", "recency": 14, "frequency": 6, "avg_ticket": 102916, "total_revenue": 617498, "last_date": "2026-04-07", "avg_gap": 85.2, "segment": "Leales"}, {"email": "lorenaherrera0308@gmail.com", "name": "Mint lounge bar", "recency": 14, "frequency": 3, "avg_ticket": 163010, "total_revenue": 489029, "last_date": "2026-04-07", "avg_gap": 123.0, "segment": "Leales"}, {"email": "sectorcentraldepedidos.ng+1@gmail.com", "name": "ALMA FABRIC", "recency": 14, "frequency": 2, "avg_ticket": 74334, "total_revenue": 148668, "last_date": "2026-04-07", "avg_gap": 27.0, "segment": "Bajo valor"}, {"email": "andresrodriguezcorreo1@gmail.com", "name": "Andres Rodriguez", "recency": 14, "frequency": 10, "avg_ticket": 378702, "total_revenue": 3787017, "last_date": "2026-04-07", "avg_gap": 51.8, "segment": "Champions"}, {"email": "tamysuaya@gmail.com", "name": "ARECO GOURMET", "recency": 15, "frequency": 1, "avg_ticket": 153646, "total_revenue": 153646, "last_date": "2026-04-06", "avg_gap": null, "segment": "Nuevos"}, {"email": "fabion.perez@gmail.com", "name": "ESQUINA PIÑEIRO S.R.L.", "recency": 15, "frequency": 9, "avg_ticket": 166531, "total_revenue": 1498779, "last_date": "2026-04-06", "avg_gap": 54.8, "segment": "Leales"}, {"email": "sectorcentraldepedidos.ng@gmail.com", "name": "galicia mince bar", "recency": 15, "frequency": 17, "avg_ticket": 104486, "total_revenue": 1776270, "last_date": "2026-04-06", "avg_gap": 23.4, "segment": "Leales"}, {"email": "jnlee84@gmail.com", "name": "Uri CAFE", "recency": 15, "frequency": 6, "avg_ticket": 119401, "total_revenue": 716408, "last_date": "2026-04-06", "avg_gap": 43.4, "segment": "Leales"}, {"email": "info@pothelados.com.ar", "name": "Pot Helados", "recency": 15, "frequency": 6, "avg_ticket": 108484, "total_revenue": 650906, "last_date": "2026-04-06", "avg_gap": 78.0, "segment": "Leales"}, {"email": "shaw.marianotomas@gmail.com", "name": "FAUNA", "recency": 16, "frequency": 9, "avg_ticket": 200521, "total_revenue": 1804691, "last_date": "2026-04-05", "avg_gap": 50.1, "segment": "Champions"}, {"email": "davidlodigiani1@gmail.com", "name": "Little Claire", "recency": 17, "frequency": 5, "avg_ticket": 104929, "total_revenue": 524644, "last_date": "2026-04-04", "avg_gap": 95.8, "segment": "Leales"}, {"email": "claudiakpadin@hotmail.com", "name": "Frambuesina", "recency": 19, "frequency": 1, "avg_ticket": 137190, "total_revenue": 137190, "last_date": "2026-04-02", "avg_gap": null, "segment": "Nuevos"}, {"email": "jonifaur@hotmail.com", "name": "Sansar Srl", "recency": 19, "frequency": 1, "avg_ticket": 196814, "total_revenue": 196814, "last_date": "2026-04-02", "avg_gap": null, "segment": "Alto potencial"}, {"email": "letitv06@gmail.com", "name": "Let it V Let It V", "recency": 20, "frequency": 5, "avg_ticket": 90674, "total_revenue": 453369, "last_date": "2026-04-01", "avg_gap": 45.5, "segment": "Leales"}, {"email": "cornettonf2024@gmail.com", "name": "Cornetto", "recency": 20, "frequency": 4, "avg_ticket": 100434, "total_revenue": 401737, "last_date": "2026-04-01", "avg_gap": 149.7, "segment": "Leales"}, {"email": "malenaservat@gmail.com", "name": "Combstibles Laprida S.A.", "recency": 21, "frequency": 4, "avg_ticket": 327469, "total_revenue": 1309876, "last_date": "2026-03-31", "avg_gap": 122.7, "segment": "Champions"}, {"email": "compras+2@ggcasacuatro.com", "name": "Kopi Botanico", "recency": 22, "frequency": 1, "avg_ticket": 108021, "total_revenue": 108021, "last_date": "2026-03-30", "avg_gap": null, "segment": "Nuevos"}, {"email": "jisuforum@gmail.com", "name": "Lupogroup SRL", "recency": 22, "frequency": 11, "avg_ticket": 247680, "total_revenue": 2724485, "last_date": "2026-03-30", "avg_gap": 23.1, "segment": "Champions"}, {"email": "compras+1@ggcasacuatro.com", "name": "Kopi Juncal", "recency": 22, "frequency": 2, "avg_ticket": 60831, "total_revenue": 121663, "last_date": "2026-03-30", "avg_gap": 14.0, "segment": "Bajo valor"}, {"email": "bruno@lakitchen.com.ar", "name": "Bruno La Kitchen", "recency": 22, "frequency": 14, "avg_ticket": 276314, "total_revenue": 3868396, "last_date": "2026-03-30", "avg_gap": 33.8, "segment": "Champions"}, {"email": "mairapoletti.viane@gmail.com", "name": "EV FOOD&FUN", "recency": 22, "frequency": 4, "avg_ticket": 77092, "total_revenue": 308369, "last_date": "2026-03-30", "avg_gap": 71.3, "segment": "Leales"}, {"email": "florzen@hotmail.com", "name": "Florzen", "recency": 22, "frequency": 1, "avg_ticket": 1864219, "total_revenue": 1864219, "last_date": "2026-03-30", "avg_gap": null, "segment": "Alto potencial"}, {"email": "proveedores.lamarquesa@gmail.com", "name": "MELISA ABRIATA", "recency": 23, "frequency": 1, "avg_ticket": 108021, "total_revenue": 108021, "last_date": "2026-03-29", "avg_gap": null, "segment": "Nuevos"}, {"email": "patrittianahi@gmail.com", "name": "Ourense", "recency": 25, "frequency": 5, "avg_ticket": 274382, "total_revenue": 1371911, "last_date": "2026-03-27", "avg_gap": 101.8, "segment": "Champions"}, {"email": "compras@enoile.com.ar", "name": "Enoile cafe", "recency": 25, "frequency": 1, "avg_ticket": 160584, "total_revenue": 160584, "last_date": "2026-03-27", "avg_gap": null, "segment": "Nuevos"}, {"email": "philosopheat.cafe@gmail.com", "name": "PHILO CAFE", "recency": 25, "frequency": 6, "avg_ticket": 70717, "total_revenue": 424300, "last_date": "2026-03-27", "avg_gap": 81.4, "segment": "Leales"}, {"email": "silvanamc1973@hotmail.com", "name": "Pilar Sin Gluten", "recency": 26, "frequency": 2, "avg_ticket": 155512, "total_revenue": 311023, "last_date": "2026-03-26", "avg_gap": 46.0, "segment": "Bajo valor"}, {"email": "kwonminsumail@gmail.com", "name": "Gato blanco coffee", "recency": 26, "frequency": 1, "avg_ticket": 75887, "total_revenue": 75887, "last_date": "2026-03-26", "avg_gap": null, "segment": "Nuevos"}, {"email": "luzt0904@gmail.com", "name": "Los carolinos", "recency": 26, "frequency": 1, "avg_ticket": 358557, "total_revenue": 358557, "last_date": "2026-03-26", "avg_gap": null, "segment": "Alto potencial"}, {"email": "bblflores@gmail.com", "name": "STUMPY", "recency": 27, "frequency": 7, "avg_ticket": 55664, "total_revenue": 389646, "last_date": "2026-03-25", "avg_gap": 52.5, "segment": "Leales"}, {"email": "mari_savi@hotmail.com", "name": "Franz Chocolates y Cafe", "recency": 28, "frequency": 8, "avg_ticket": 583507, "total_revenue": 4668057, "last_date": "2026-03-24", "avg_gap": 62.1, "segment": "Champions"}, {"email": "agustinpalermo28@gmail.com", "name": "Galo", "recency": 29, "frequency": 1, "avg_ticket": 283442, "total_revenue": 283442, "last_date": "2026-03-23", "avg_gap": null, "segment": "Alto potencial"}, {"email": "naturalkausay@gmail.com", "name": "Kaura Natural", "recency": 30, "frequency": 1, "avg_ticket": 93696, "total_revenue": 93696, "last_date": "2026-03-22", "avg_gap": null, "segment": "Nuevos"}, {"email": "nataliagrampa@hotmail.com", "name": "Natalia Grampa", "recency": 32, "frequency": 1, "avg_ticket": 112751, "total_revenue": 112751, "last_date": "2026-03-20", "avg_gap": null, "segment": "Nuevos"}, {"email": "vickensdevoto@outlook.com", "name": "33.039.384", "recency": 33, "frequency": 1, "avg_ticket": 88270, "total_revenue": 88270, "last_date": "2026-03-19", "avg_gap": null, "segment": "Nuevos"}, {"email": "bonafidepaduapedidos@gmail.com", "name": "Ana María Bonafide - Padua", "recency": 34, "frequency": 2, "avg_ticket": 89006, "total_revenue": 178012, "last_date": "2026-03-18", "avg_gap": 404.0, "segment": "Bajo valor"}, {"email": "camilarocha7@hotmail.com", "name": "cajucafe", "recency": 35, "frequency": 2, "avg_ticket": 117823, "total_revenue": 235645, "last_date": "2026-03-17", "avg_gap": 265.0, "segment": "Bajo valor"}, {"email": "elianacossi.cdpmaschwitz@gmail.com", "name": "la consentida", "recency": 35, "frequency": 1, "avg_ticket": 44611, "total_revenue": 44611, "last_date": "2026-03-17", "avg_gap": null, "segment": "Nuevos"}, {"email": "nardinibianca@hotmail.com", "name": "Neli café", "recency": 36, "frequency": 5, "avg_ticket": 45928, "total_revenue": 229638, "last_date": "2026-03-16", "avg_gap": 61.2, "segment": "Leales"}, {"email": "compras+3@ggcasacuatro.com", "name": "CAFE JAZMIN", "recency": 36, "frequency": 1, "avg_ticket": 59793, "total_revenue": 59793, "last_date": "2026-03-16", "avg_gap": null, "segment": "Nuevos"}, {"email": "compras@ggcasacuatro.com", "name": "SISAY GRUPO GASTRONOMICO SRL", "recency": 36, "frequency": 2, "avg_ticket": 72776, "total_revenue": 145552, "last_date": "2026-03-16", "avg_gap": 6.0, "segment": "Bajo valor"}, {"email": "christabelarmstrong@gmail.com", "name": "PUNTO CAFE", "recency": 36, "frequency": 4, "avg_ticket": 93060, "total_revenue": 372241, "last_date": "2026-03-16", "avg_gap": 72.3, "segment": "Leales"}, {"email": "edocatalina@gmail.com", "name": "Café y noticias SAS", "recency": 40, "frequency": 1, "avg_ticket": 123281, "total_revenue": 123281, "last_date": "2026-03-12", "avg_gap": null, "segment": "Nuevos"}, {"email": "eguillen@herrera.unt.edu.ar", "name": "Eduardo Andrés Guillén", "recency": 40, "frequency": 4, "avg_ticket": 123165, "total_revenue": 492660, "last_date": "2026-03-12", "avg_gap": 150.0, "segment": "Leales"}, {"email": "solluraschi@gmail.com", "name": "Love Cafe", "recency": 40, "frequency": 4, "avg_ticket": 79508, "total_revenue": 318033, "last_date": "2026-03-12", "avg_gap": 88.7, "segment": "Leales"}, {"email": "carolinatemkin@hotmail.com", "name": "Flor de vida", "recency": 41, "frequency": 1, "avg_ticket": 117658, "total_revenue": 117658, "last_date": "2026-03-11", "avg_gap": null, "segment": "Nuevos"}, {"email": "barbydiaz088@gmail.com", "name": "Longis", "recency": 41, "frequency": 5, "avg_ticket": 178678, "total_revenue": 893388, "last_date": "2026-03-11", "avg_gap": 56.5, "segment": "Leales"}, {"email": "angeloteiza14@gmail.com", "name": "Logia cafe", "recency": 42, "frequency": 1, "avg_ticket": 50600, "total_revenue": 50600, "last_date": "2026-03-10", "avg_gap": null, "segment": "Nuevos"}, {"email": "info@cafesibarita.com.ar", "name": "Tradicion Cafetera", "recency": 42, "frequency": 7, "avg_ticket": 148394, "total_revenue": 1038755, "last_date": "2026-03-10", "avg_gap": 66.2, "segment": "Leales"}, {"email": "bongya.rg@hotmail.com", "name": "BONGYA", "recency": 42, "frequency": 1, "avg_ticket": 116847, "total_revenue": 116847, "last_date": "2026-03-10", "avg_gap": null, "segment": "Nuevos"}, {"email": "nangman9694@gmail.com", "name": "Maximiliano Hwang", "recency": 43, "frequency": 30, "avg_ticket": 149765, "total_revenue": 4492955, "last_date": "2026-03-09", "avg_gap": 15.4, "segment": "Leales"}, {"email": "ajoyoperacion@gmail.com", "name": "Ajoy s.r.l", "recency": 45, "frequency": 1, "avg_ticket": 263088, "total_revenue": 263088, "last_date": "2026-03-07", "avg_gap": null, "segment": "Alto potencial"}, {"email": "francovaccari@gmail.com", "name": "PASVAC SRL", "recency": 45, "frequency": 1, "avg_ticket": 157710, "total_revenue": 157710, "last_date": "2026-03-07", "avg_gap": null, "segment": "Nuevos"}, {"email": "shop+3@inti-tea.com", "name": "Inti Tea", "recency": 46, "frequency": 2, "avg_ticket": 34334, "total_revenue": 68669, "last_date": "2026-03-06", "avg_gap": 0.0, "segment": "Bajo valor"}, {"email": "shop+1@inti-tea.com", "name": "shop test 2", "recency": 46, "frequency": 1, "avg_ticket": 3346, "total_revenue": 3346, "last_date": "2026-03-06", "avg_gap": null, "segment": "Nuevos"}, {"email": "pastadeargentina@gmail.com", "name": "Pasta de Argentina", "recency": 48, "frequency": 9, "avg_ticket": 112821, "total_revenue": 1015385, "last_date": "2026-03-04", "avg_gap": 43.6, "segment": "Leales"}, {"email": "calmachicacafe@gmail.com", "name": "CALMA CHICA", "recency": 49, "frequency": 7, "avg_ticket": 144188, "total_revenue": 1009315, "last_date": "2026-03-03", "avg_gap": 43.0, "segment": "Leales"}, {"email": "hola@almacendani.com", "name": "DANI", "recency": 49, "frequency": 1, "avg_ticket": 167002, "total_revenue": 167002, "last_date": "2026-03-03", "avg_gap": null, "segment": "Nuevos"}, {"email": "blumencoffeesrl@gmail.com", "name": "Blumen Coffee SRL", "recency": 49, "frequency": 3, "avg_ticket": 66512, "total_revenue": 199536, "last_date": "2026-03-03", "avg_gap": 167.5, "segment": "Leales"}, {"email": "jazmincostanza@hotmail.com", "name": "Co. cafe", "recency": 49, "frequency": 2, "avg_ticket": 219643, "total_revenue": 439287, "last_date": "2026-03-03", "avg_gap": 35.0, "segment": "Alto potencial"}, {"email": "administracion@hotelcordillera.com.ar", "name": "HOTEL CORDILLERA SRL", "recency": 50, "frequency": 2, "avg_ticket": 207281, "total_revenue": 414562, "last_date": "2026-03-02", "avg_gap": 161.0, "segment": "Alto potencial"}, {"email": "soledadprieto34@gmail.com", "name": "Luis María y cia", "recency": 52, "frequency": 6, "avg_ticket": 144547, "total_revenue": 867283, "last_date": "2026-02-28", "avg_gap": 66.6, "segment": "Leales"}, {"email": "locan.srl@gmail.com", "name": "Yucca", "recency": 52, "frequency": 9, "avg_ticket": 119493, "total_revenue": 1075435, "last_date": "2026-02-28", "avg_gap": 51.1, "segment": "Leales"}, {"email": "tulepasteleria@gmail.com", "name": "Tule Pastelería y Café", "recency": 55, "frequency": 1, "avg_ticket": 166479, "total_revenue": 166479, "last_date": "2026-02-25", "avg_gap": null, "segment": "Nuevos"}, {"email": "cymasas222@gmail.com", "name": "CYMA SAS", "recency": 56, "frequency": 5, "avg_ticket": 121862, "total_revenue": 609309, "last_date": "2026-02-24", "avg_gap": 84.2, "segment": "Leales"}, {"email": "marco_casarotti@hotmail.com", "name": "Noria", "recency": 58, "frequency": 3, "avg_ticket": 3281, "total_revenue": 9842, "last_date": "2026-02-22", "avg_gap": 195.5, "segment": "Leales"}, {"email": "melinaeva27@hotmail.com", "name": "Cafeses", "recency": 59, "frequency": 4, "avg_ticket": 70351, "total_revenue": 281403, "last_date": "2026-02-21", "avg_gap": 68.3, "segment": "Leales"}, {"email": "idevargo@hotmail.com", "name": "Ivan Devargo (Koffin)", "recency": 60, "frequency": 2, "avg_ticket": 131157, "total_revenue": 262313, "last_date": "2026-02-20", "avg_gap": 319.0, "segment": "Bajo valor"}, {"email": "orientalshop.ar@gmail.com", "name": "NOODLE TOWN S.R.L", "recency": 60, "frequency": 2, "avg_ticket": 1366888, "total_revenue": 2733776, "last_date": "2026-02-20", "avg_gap": 95.0, "segment": "Alto potencial"}, {"email": "coninorando@hotmail.com", "name": "Brooklyn Bakery", "recency": 61, "frequency": 1, "avg_ticket": 71613, "total_revenue": 71613, "last_date": "2026-02-19", "avg_gap": null, "segment": "Nuevos"}, {"email": "sales@bodegaiaccarini.com.ar", "name": "Paulo Mendez Collado", "recency": 61, "frequency": 2, "avg_ticket": 76425, "total_revenue": 152851, "last_date": "2026-02-19", "avg_gap": 179.0, "segment": "Bajo valor"}, {"email": "encargado.galobyjisu@gmail.com", "name": "Agustin (Galo Cafe by Jisu)", "recency": 61, "frequency": 1, "avg_ticket": 191693, "total_revenue": 191693, "last_date": "2026-02-19", "avg_gap": null, "segment": "Alto potencial"}, {"email": "pazmariavazquez@gmail.com", "name": "La Tienda de Azafranes", "recency": 62, "frequency": 5, "avg_ticket": 969284, "total_revenue": 4846418, "last_date": "2026-02-18", "avg_gap": 84.5, "segment": "Champions"}, {"email": "lamanzanaoffice@gmail.com", "name": "La manzana", "recency": 64, "frequency": 2, "avg_ticket": 416973, "total_revenue": 833945, "last_date": "2026-02-16", "avg_gap": 181.0, "segment": "Alto potencial"}, {"email": "francisdelimarket@hotmail.com", "name": "Francis", "recency": 64, "frequency": 5, "avg_ticket": 323542, "total_revenue": 1617708, "last_date": "2026-02-16", "avg_gap": 99.5, "segment": "Champions"}, {"email": "fernandatoledopd@gmail.com", "name": "Cascajo", "recency": 65, "frequency": 2, "avg_ticket": 165063, "total_revenue": 330125, "last_date": "2026-02-15", "avg_gap": 31.0, "segment": "Bajo valor"}, {"email": "macafernandez@outlook.com", "name": "Marisa Avenida", "recency": 70, "frequency": 1, "avg_ticket": 68863, "total_revenue": 68863, "last_date": "2026-02-10", "avg_gap": null, "segment": "Nuevos"}, {"email": "ventasbonafidejujuy@gmail.com", "name": "Bonafide", "recency": 71, "frequency": 1, "avg_ticket": 270083, "total_revenue": 270083, "last_date": "2026-02-09", "avg_gap": null, "segment": "Alto potencial"}, {"email": "refugiocafe25@gmail.com", "name": "Refugio Cafe", "recency": 73, "frequency": 1, "avg_ticket": 85759, "total_revenue": 85759, "last_date": "2026-02-07", "avg_gap": null, "segment": "Nuevos"}, {"email": "cafewashington481@gmail.com", "name": "Washington café", "recency": 74, "frequency": 2, "avg_ticket": 86846, "total_revenue": 173693, "last_date": "2026-02-06", "avg_gap": 165.0, "segment": "Bajo valor"}, {"email": "muchocafe.ar@gmail.com", "name": "Cristian CALVI", "recency": 76, "frequency": 6, "avg_ticket": 286705, "total_revenue": 1720228, "last_date": "2026-02-04", "avg_gap": 70.4, "segment": "Champions"}, {"email": "beecoffee.arg@gmail.com", "name": "Bee Coffee", "recency": 76, "frequency": 6, "avg_ticket": 70543, "total_revenue": 423261, "last_date": "2026-02-04", "avg_gap": 70.2, "segment": "Leales"}, {"email": "elizabethbatistaperez123@gmail.com", "name": "Café Malecon Batista", "recency": 78, "frequency": 5, "avg_ticket": 34828, "total_revenue": 174139, "last_date": "2026-02-02", "avg_gap": 86.5, "segment": "Leales"}, {"email": "admlabandada2023@gmail.com", "name": "Estancia La Bandada", "recency": 84, "frequency": 1, "avg_ticket": 166190, "total_revenue": 166190, "last_date": "2026-01-27", "avg_gap": null, "segment": "Nuevos"}, {"email": "micaelacaviglia908@gmail.com", "name": "Le Blend", "recency": 84, "frequency": 5, "avg_ticket": 140126, "total_revenue": 700630, "last_date": "2026-01-27", "avg_gap": 76.8, "segment": "Leales"}, {"email": "andreracuda@gmail.com", "name": "Andrea Cuda", "recency": 85, "frequency": 2, "avg_ticket": 132019, "total_revenue": 264038, "last_date": "2026-01-26", "avg_gap": 87.0, "segment": "Bajo valor"}, {"email": "rikydan@hotmail.com", "name": "placeres simples srl", "recency": 85, "frequency": 10, "avg_ticket": 236555, "total_revenue": 2365548, "last_date": "2026-01-26", "avg_gap": 22.6, "segment": "Champions"}, {"email": "valeriaguerra@careyes.com.ar", "name": "Pampa Sud SA", "recency": 88, "frequency": 1, "avg_ticket": 48659, "total_revenue": 48659, "last_date": "2026-01-23", "avg_gap": null, "segment": "Nuevos"}, {"email": "lauramarissi@gmail.com", "name": "Laura Marissi", "recency": 88, "frequency": 5, "avg_ticket": 157335, "total_revenue": 786673, "last_date": "2026-01-23", "avg_gap": 95.2, "segment": "Leales"}, {"email": "floresalera@gmail.com", "name": "María Florencia Salera", "recency": 89, "frequency": 4, "avg_ticket": 187904, "total_revenue": 751617, "last_date": "2026-01-22", "avg_gap": 135.3, "segment": "Leales"}, {"email": "thaniamartinezsiegel@gmail.com", "name": "Bellessiana", "recency": 89, "frequency": 5, "avg_ticket": 124266, "total_revenue": 621329, "last_date": "2026-01-22", "avg_gap": 29.2, "segment": "Leales"}, {"email": "sebalaico1989@gmail.com", "name": "Good Joe", "recency": 91, "frequency": 6, "avg_ticket": 100266, "total_revenue": 601598, "last_date": "2026-01-20", "avg_gap": 72.8, "segment": "Bajo valor"}, {"email": "lapostaclt@gmail.com", "name": "THE CONSERVATION LAND TRUST ARGENTINA S.A.", "recency": 91, "frequency": 1, "avg_ticket": 109858, "total_revenue": 109858, "last_date": "2026-01-20", "avg_gap": null, "segment": "Nuevos"}, {"email": "renacemalimentos@gmail.com", "name": "Emiliano (Leaf Co Market)", "recency": 91, "frequency": 1, "avg_ticket": 220423, "total_revenue": 220423, "last_date": "2026-01-20", "avg_gap": null, "segment": "Alto potencial"}, {"email": "migranitodecafetandil@gmail.com", "name": "Mi granito de café", "recency": 95, "frequency": 4, "avg_ticket": 152711, "total_revenue": 610844, "last_date": "2026-01-16", "avg_gap": 101.7, "segment": "Bajo valor"}, {"email": "administracion@lambsrl.com.ar", "name": "Mirko ionfrida", "recency": 95, "frequency": 6, "avg_ticket": 293503, "total_revenue": 1761021, "last_date": "2026-01-16", "avg_gap": 74.2, "segment": "Bajo valor"}, {"email": "valentin@eolopatagonia.com", "name": "Hosteria Patagonica Calafate S.A.", "recency": 96, "frequency": 3, "avg_ticket": 186333, "total_revenue": 558998, "last_date": "2026-01-15", "avg_gap": 199.5, "segment": "Bajo valor"}, {"email": "agu_3195@hotmail.com", "name": "Naranjo café", "recency": 97, "frequency": 2, "avg_ticket": 70444, "total_revenue": 140888, "last_date": "2026-01-14", "avg_gap": 112.0, "segment": "Bajo valor"}, {"email": "pulperiadelcotorro@gmail.com", "name": "Cotorro cafe", "recency": 98, "frequency": 1, "avg_ticket": 191962, "total_revenue": 191962, "last_date": "2026-01-13", "avg_gap": null, "segment": "Alto potencial"}, {"email": "pillertati@gmail.com", "name": "Alfajores dubai", "recency": 99, "frequency": 1, "avg_ticket": 337530, "total_revenue": 337530, "last_date": "2026-01-12", "avg_gap": null, "segment": "Alto potencial"}, {"email": "maquitemperini@gmail.com", "name": "Hera store", "recency": 103, "frequency": 2, "avg_ticket": 193284, "total_revenue": 386569, "last_date": "2026-01-08", "avg_gap": 283.0, "segment": "Alto potencial"}, {"email": "nicolatte.cafecito@gmail.com", "name": "Nicolatte", "recency": 103, "frequency": 1, "avg_ticket": 126314, "total_revenue": 126314, "last_date": "2026-01-08", "avg_gap": null, "segment": "Nuevos"}, {"email": "karinybarra@gmail.com", "name": "Obladi Café de Especialidad", "recency": 104, "frequency": 4, "avg_ticket": 127812, "total_revenue": 511247, "last_date": "2026-01-07", "avg_gap": 108.7, "segment": "Bajo valor"}, {"email": "compras@goldmund.com.ar", "name": "GOLDMUND S.A.", "recency": 105, "frequency": 2, "avg_ticket": 57605, "total_revenue": 115211, "last_date": "2026-01-06", "avg_gap": 71.0, "segment": "Bajo valor"}, {"email": "marina.bogliacino@gmail.com", "name": "Café del Río", "recency": 105, "frequency": 2, "avg_ticket": 192579, "total_revenue": 385159, "last_date": "2026-01-06", "avg_gap": 262.0, "segment": "Alto potencial"}, {"email": "gutentagcafe@gmail.com", "name": "Gino visconti", "recency": 106, "frequency": 4, "avg_ticket": 97476, "total_revenue": 389902, "last_date": "2026-01-05", "avg_gap": 127.3, "segment": "Bajo valor"}, {"email": "yael26298@hotmail.com", "name": "Hit Café", "recency": 112, "frequency": 4, "avg_ticket": 134358, "total_revenue": 537431, "last_date": "2025-12-30", "avg_gap": 29.7, "segment": "Bajo valor"}, {"email": "anibalchattah@hotmail.com", "name": "La Marca", "recency": 113, "frequency": 3, "avg_ticket": 148005, "total_revenue": 444016, "last_date": "2025-12-29", "avg_gap": 110.5, "segment": "Bajo valor"}, {"email": "pao_i@hotmail.com", "name": "Rai fue sas", "recency": 115, "frequency": 1, "avg_ticket": 97694, "total_revenue": 97694, "last_date": "2025-12-27", "avg_gap": null, "segment": "Nuevos"}, {"email": "parkcris1996@gmail.com", "name": "Cristian Park", "recency": 118, "frequency": 5, "avg_ticket": 253027, "total_revenue": 1265136, "last_date": "2025-12-24", "avg_gap": 94.0, "segment": "Bajo valor"}, {"email": "mariana.sayago@nuevosclasicos.com.ar", "name": "EL TREN MIXTO SRL", "recency": 120, "frequency": 1, "avg_ticket": 98625, "total_revenue": 98625, "last_date": "2025-12-22", "avg_gap": null, "segment": "Nuevos"}, {"email": "mariasilvinaespinosa@gmail.com", "name": "Espinosa", "recency": 127, "frequency": 5, "avg_ticket": 88665, "total_revenue": 443327, "last_date": "2025-12-15", "avg_gap": 74.8, "segment": "En riesgo"}, {"email": "maraabitabile@hotmail.com", "name": "Doblas", "recency": 130, "frequency": 3, "avg_ticket": 107354, "total_revenue": 322063, "last_date": "2025-12-12", "avg_gap": 114.0, "segment": "En riesgo"}, {"email": "tierraadentropilar@gmail.com", "name": "Beef Curcuma", "recency": 131, "frequency": 4, "avg_ticket": 73520, "total_revenue": 294080, "last_date": "2025-12-11", "avg_gap": 106.0, "segment": "En riesgo"}, {"email": "maartimoreno9@gmail.com", "name": "SEPTIME SRL", "recency": 132, "frequency": 1, "avg_ticket": 59408, "total_revenue": 59408, "last_date": "2025-12-10", "avg_gap": null, "segment": "Bajo valor"}, {"email": "saltcafe.ba@gmail.com", "name": "Saltcafe", "recency": 141, "frequency": 1, "avg_ticket": 91382, "total_revenue": 91382, "last_date": "2025-12-01", "avg_gap": null, "segment": "Bajo valor"}, {"email": "compraschalten@explora.com", "name": "INVERSIONES MELIQUINA SA", "recency": 141, "frequency": 1, "avg_ticket": 476580, "total_revenue": 476580, "last_date": "2025-12-01", "avg_gap": null, "segment": "Alto potencial"}, {"email": "celesterenedo@icloud.com", "name": "Revé Cafetería", "recency": 142, "frequency": 1, "avg_ticket": 38914, "total_revenue": 38914, "last_date": "2025-11-30", "avg_gap": null, "segment": "Bajo valor"}, {"email": "rociomiramar15@hotmail.com", "name": "Las gaviotas", "recency": 143, "frequency": 1, "avg_ticket": 89082, "total_revenue": 89082, "last_date": "2025-11-29", "avg_gap": null, "segment": "Bajo valor"}, {"email": "subgerencia@hoteldelacaniada.com.ar", "name": "Hotel de la Cañada", "recency": 144, "frequency": 2, "avg_ticket": 458099, "total_revenue": 916197, "last_date": "2025-11-28", "avg_gap": 156.0, "segment": "Alto potencial"}, {"email": "administracion@chaltencamp.com", "name": "Glamping Soul Srl CHALTEN CAMP", "recency": 144, "frequency": 3, "avg_ticket": 188654, "total_revenue": 565963, "last_date": "2025-11-28", "avg_gap": 162.5, "segment": "En riesgo"}, {"email": "emprendimientosgastronomicossr@gmail.com", "name": "Emprendimientos Gastronómicos SRL", "recency": 145, "frequency": 1, "avg_ticket": 352403, "total_revenue": 352403, "last_date": "2025-11-27", "avg_gap": null, "segment": "Alto potencial"}, {"email": "milsaveedra@gmail.com", "name": "Milton demian saveedra", "recency": 146, "frequency": 3, "avg_ticket": 97569, "total_revenue": 292706, "last_date": "2025-11-26", "avg_gap": 151.0, "segment": "En riesgo"}, {"email": "andreherreraaa078@gmail.com", "name": "La casona", "recency": 146, "frequency": 1, "avg_ticket": 99567, "total_revenue": 99567, "last_date": "2025-11-26", "avg_gap": null, "segment": "Bajo valor"}, {"email": "rodriguezpmflorencia@hotmail.com", "name": "Cabañas Raxel", "recency": 147, "frequency": 1, "avg_ticket": 93648, "total_revenue": 93648, "last_date": "2025-11-25", "avg_gap": null, "segment": "Bajo valor"}, {"email": "lucha.abigail@gmail.com", "name": "SOMOS VEINTIUNO S.A", "recency": 147, "frequency": 3, "avg_ticket": 117012, "total_revenue": 351037, "last_date": "2025-11-25", "avg_gap": 80.0, "segment": "En riesgo"}, {"email": "pablo@dost.com.ar", "name": "Dost Propiedades", "recency": 151, "frequency": 1, "avg_ticket": 151039, "total_revenue": 151039, "last_date": "2025-11-21", "avg_gap": null, "segment": "Bajo valor"}, {"email": "camilabelenbarron@hotmail.com", "name": "SETECIENTOS S.R.L.", "recency": 154, "frequency": 6, "avg_ticket": 142580, "total_revenue": 855481, "last_date": "2025-11-18", "avg_gap": 69.2, "segment": "En riesgo"}, {"email": "arrovimarcella@yahoo.com.ar", "name": "La Mandria", "recency": 154, "frequency": 3, "avg_ticket": 265058, "total_revenue": 795174, "last_date": "2025-11-18", "avg_gap": 112.5, "segment": "En riesgo"}, {"email": "volpatoconstanza1@gmail.com", "name": "BKP SRL", "recency": 159, "frequency": 15, "avg_ticket": 383936, "total_revenue": 5759033, "last_date": "2025-11-13", "avg_gap": 15.5, "segment": "En riesgo"}, {"email": "angiemenino@gmail.com", "name": "granoli", "recency": 160, "frequency": 1, "avg_ticket": 155940, "total_revenue": 155940, "last_date": "2025-11-12", "avg_gap": null, "segment": "Bajo valor"}, {"email": "aubert.sofia.a@gmail.com", "name": "IL NITTA", "recency": 160, "frequency": 1, "avg_ticket": 87852, "total_revenue": 87852, "last_date": "2025-11-12", "avg_gap": null, "segment": "Bajo valor"}, {"email": "coffeeryml@gmail.com", "name": "Coffeery S.A", "recency": 160, "frequency": 2, "avg_ticket": 78463, "total_revenue": 156926, "last_date": "2025-11-12", "avg_gap": 2.0, "segment": "En riesgo"}, {"email": "andreapereyra03@gmail.com", "name": "Poseidon - Cafe Resto", "recency": 161, "frequency": 1, "avg_ticket": 106043, "total_revenue": 106043, "last_date": "2025-11-11", "avg_gap": null, "segment": "Bajo valor"}, {"email": "donutmakers.caballito@gmail.com", "name": "Donut makers", "recency": 162, "frequency": 1, "avg_ticket": 88351, "total_revenue": 88351, "last_date": "2025-11-10", "avg_gap": null, "segment": "Bajo valor"}, {"email": "magalioberti@yahoo.com.ar", "name": "Nuuk Helados", "recency": 164, "frequency": 1, "avg_ticket": 200594, "total_revenue": 200594, "last_date": "2025-11-08", "avg_gap": null, "segment": "Alto potencial"}, {"email": "lachacraroti@gmail.com", "name": "La Chacra", "recency": 165, "frequency": 1, "avg_ticket": 284437, "total_revenue": 284437, "last_date": "2025-11-07", "avg_gap": null, "segment": "Alto potencial"}, {"email": "julian_2006_lanus@hotmail.com", "name": "El Tokio Viejo S.R.L", "recency": 168, "frequency": 3, "avg_ticket": 227417, "total_revenue": 682250, "last_date": "2025-11-04", "avg_gap": 119.5, "segment": "En riesgo"}, {"email": "info.sugar@gmail.com", "name": "sugar srl", "recency": 168, "frequency": 1, "avg_ticket": 117832, "total_revenue": 117832, "last_date": "2025-11-04", "avg_gap": null, "segment": "Bajo valor"}, {"email": "cristianlunacentralpedidos@gmail.com", "name": "Perseo & Co", "recency": 169, "frequency": 2, "avg_ticket": 71316, "total_revenue": 142632, "last_date": "2025-11-03", "avg_gap": 61.0, "segment": "En riesgo"}, {"email": "sevenberriescafe@gmail.com", "name": "Seven Berries Perez Leiros", "recency": 172, "frequency": 4, "avg_ticket": 41951, "total_revenue": 167806, "last_date": "2025-10-31", "avg_gap": 85.3, "segment": "En riesgo"}, {"email": "jemax@redynet.com.ar", "name": "Grupo CASA10 SA", "recency": 172, "frequency": 2, "avg_ticket": 32672, "total_revenue": 65344, "last_date": "2025-10-31", "avg_gap": 56.0, "segment": "En riesgo"}, {"email": "rohispecialtycoffee@gmail.com", "name": "rohi", "recency": 173, "frequency": 2, "avg_ticket": 61600, "total_revenue": 123200, "last_date": "2025-10-30", "avg_gap": 50.0, "segment": "En riesgo"}, {"email": "katygueraskina@gmail.com", "name": "Abuela Babi", "recency": 173, "frequency": 2, "avg_ticket": 75270, "total_revenue": 150540, "last_date": "2025-10-30", "avg_gap": 168.0, "segment": "En riesgo"}, {"email": "stenjoaquin@gmail.com", "name": "1167861667", "recency": 173, "frequency": 1, "avg_ticket": 50854, "total_revenue": 50854, "last_date": "2025-10-30", "avg_gap": null, "segment": "Bajo valor"}, {"email": "jimenafurlani@yahoo.com.ar", "name": "la despensita", "recency": 174, "frequency": 1, "avg_ticket": 144438, "total_revenue": 144438, "last_date": "2025-10-29", "avg_gap": null, "segment": "Bajo valor"}, {"email": "carolinac.cocina@hotmail.com", "name": "Juana Bakery", "recency": 174, "frequency": 3, "avg_ticket": 107590, "total_revenue": 322771, "last_date": "2025-10-29", "avg_gap": 84.0, "segment": "En riesgo"}, {"email": "olivia.irigoin@kornferry.com", "name": "Korn Ferry", "recency": 175, "frequency": 1, "avg_ticket": 36751, "total_revenue": 36751, "last_date": "2025-10-28", "avg_gap": null, "segment": "Bajo valor"}, {"email": "marii_eventos@hotmail.com.ar", "name": "Jemma srl", "recency": 180, "frequency": 2, "avg_ticket": 185430, "total_revenue": 370860, "last_date": "2025-10-23", "avg_gap": 155.0, "segment": "En riesgo"}, {"email": "shell.cysmo@gmail.com", "name": "Shell cysmo S.A", "recency": 181, "frequency": 1, "avg_ticket": 51415, "total_revenue": 51415, "last_date": "2025-10-22", "avg_gap": null, "segment": "Bajo valor"}, {"email": "edifanobsrl@gmail.com", "name": "Bonafide Café", "recency": 182, "frequency": 6, "avg_ticket": 117866, "total_revenue": 707195, "last_date": "2025-10-21", "avg_gap": 59.2, "segment": "En riesgo"}, {"email": "danielarigoni9@gmail.com", "name": "Media Naranja", "recency": 186, "frequency": 3, "avg_ticket": 425217, "total_revenue": 1275651, "last_date": "2025-10-17", "avg_gap": 40.0, "segment": "En riesgo"}, {"email": "solsire.torres@gmail.com", "name": "Maialinos SRL", "recency": 186, "frequency": 3, "avg_ticket": 50032, "total_revenue": 150097, "last_date": "2025-10-17", "avg_gap": 95.5, "segment": "En riesgo"}, {"email": "fomentocafe@gmail.com", "name": "Joaquin Pintos Jorgensen", "recency": 186, "frequency": 2, "avg_ticket": 122410, "total_revenue": 244821, "last_date": "2025-10-17", "avg_gap": 277.0, "segment": "En riesgo"}, {"email": "adriankarpu@hotmail.com", "name": "Rialto", "recency": 188, "frequency": 1, "avg_ticket": 266542, "total_revenue": 266542, "last_date": "2025-10-15", "avg_gap": null, "segment": "Alto potencial"}, {"email": "florbustos96.fb@gmail.com", "name": "Dietetica", "recency": 190, "frequency": 1, "avg_ticket": 191080, "total_revenue": 191080, "last_date": "2025-10-13", "avg_gap": null, "segment": "Alto potencial"}, {"email": "desayunos.buenosdiaslucia@gmail.com", "name": "Buenos días Lucia", "recency": 190, "frequency": 1, "avg_ticket": 133871, "total_revenue": 133871, "last_date": "2025-10-13", "avg_gap": null, "segment": "Bajo valor"}, {"email": "nutrivida.dietetica.88@gmail.com", "name": "Nutrivida Dietética y Herboristería", "recency": 193, "frequency": 1, "avg_ticket": 147827, "total_revenue": 147827, "last_date": "2025-10-10", "avg_gap": null, "segment": "Bajo valor"}, {"email": "veronicaliguori22@gmail.com", "name": "LIGUORI VERONICA TATIANA", "recency": 194, "frequency": 1, "avg_ticket": 104421, "total_revenue": 104421, "last_date": "2025-10-09", "avg_gap": null, "segment": "Bajo valor"}, {"email": "inesmuriel62@gmail.com", "name": "Rancho Aparte", "recency": 194, "frequency": 1, "avg_ticket": 841400, "total_revenue": 841400, "last_date": "2025-10-09", "avg_gap": null, "segment": "Alto potencial"}, {"email": "e.g.reidel@gmail.com", "name": "REIDEL EDUARDO GABRIEL", "recency": 194, "frequency": 1, "avg_ticket": 292245, "total_revenue": 292245, "last_date": "2025-10-09", "avg_gap": null, "segment": "Alto potencial"}, {"email": "lic.marianelagonzalez@gmail.com", "name": "Variété Blends", "recency": 196, "frequency": 2, "avg_ticket": 246680, "total_revenue": 493361, "last_date": "2025-10-07", "avg_gap": 67.0, "segment": "Alto potencial"}, {"email": "bandadacafe@gmail.com", "name": "Bandada Cafe", "recency": 197, "frequency": 2, "avg_ticket": 111116, "total_revenue": 222232, "last_date": "2025-10-06", "avg_gap": 287.0, "segment": "En riesgo"}, {"email": "federicojsimon@gmail.com", "name": "35866520", "recency": 197, "frequency": 3, "avg_ticket": 68444, "total_revenue": 205331, "last_date": "2025-10-06", "avg_gap": 24.0, "segment": "En riesgo"}, {"email": "soyaleix1@gmail.com", "name": "Chungo heladeria", "recency": 201, "frequency": 1, "avg_ticket": 54514, "total_revenue": 54514, "last_date": "2025-10-02", "avg_gap": null, "segment": "Bajo valor"}, {"email": "magicoffee2023@gmail.com", "name": "Magic coffee", "recency": 201, "frequency": 1, "avg_ticket": 44956, "total_revenue": 44956, "last_date": "2025-10-02", "avg_gap": null, "segment": "Bajo valor"}, {"email": "ohana.austral@gmail.com", "name": "Ohana Austral", "recency": 201, "frequency": 1, "avg_ticket": 113793, "total_revenue": 113793, "last_date": "2025-10-02", "avg_gap": null, "segment": "Bajo valor"}, {"email": "liccamilacordoba@gmail.com", "name": "32202817", "recency": 202, "frequency": 1, "avg_ticket": 157911, "total_revenue": 157911, "last_date": "2025-10-01", "avg_gap": null, "segment": "Bajo valor"}, {"email": "matiasbrie@gmail.com", "name": "Brie", "recency": 203, "frequency": 2, "avg_ticket": 115304, "total_revenue": 230608, "last_date": "2025-09-30", "avg_gap": 201.0, "segment": "En riesgo"}, {"email": "casazuviria@gmail.com", "name": "Casa Zuviria", "recency": 207, "frequency": 1, "avg_ticket": 61804, "total_revenue": 61804, "last_date": "2025-09-26", "avg_gap": null, "segment": "Bajo valor"}, {"email": "emii.91951@gmail.com", "name": "Marisa Lay", "recency": 208, "frequency": 2, "avg_ticket": 340975, "total_revenue": 681950, "last_date": "2025-09-25", "avg_gap": 213.0, "segment": "Alto potencial"}, {"email": "holaojalacafe@gmail.com", "name": "FENISA", "recency": 209, "frequency": 9, "avg_ticket": 27059, "total_revenue": 243530, "last_date": "2025-09-24", "avg_gap": 30.6, "segment": "En riesgo"}, {"email": "mulatacafe31@gmail.com", "name": "Mulata Café", "recency": 216, "frequency": 2, "avg_ticket": 98947, "total_revenue": 197894, "last_date": "2025-09-17", "avg_gap": 125.0, "segment": "En riesgo"}, {"email": "proveedores.desayunosp@gmail.com", "name": "Desayunos Personalizados", "recency": 216, "frequency": 2, "avg_ticket": 144453, "total_revenue": 288906, "last_date": "2025-09-17", "avg_gap": 166.0, "segment": "En riesgo"}, {"email": "dairaagustina.plaza@usal.edu.ar", "name": "Plaza", "recency": 216, "frequency": 1, "avg_ticket": 100895, "total_revenue": 100895, "last_date": "2025-09-17", "avg_gap": null, "segment": "Bajo valor"}, {"email": "jpmonaco@hotelhuacalera.com", "name": "Hotel Huacalera", "recency": 216, "frequency": 1, "avg_ticket": 331244, "total_revenue": 331244, "last_date": "2025-09-17", "avg_gap": null, "segment": "Alto potencial"}, {"email": "memitorres@vivamoveclub.com", "name": "Viva Move Club", "recency": 217, "frequency": 1, "avg_ticket": 93236, "total_revenue": 93236, "last_date": "2025-09-16", "avg_gap": null, "segment": "Bajo valor"}, {"email": "sofiviviers@gmail.com", "name": "Oliva", "recency": 218, "frequency": 2, "avg_ticket": 322381, "total_revenue": 644762, "last_date": "2025-09-15", "avg_gap": 71.0, "segment": "Alto potencial"}, {"email": "nicolasroubellac@rodovia.com.ar", "name": "rodopetrol sa", "recency": 223, "frequency": 1, "avg_ticket": 100138, "total_revenue": 100138, "last_date": "2025-09-10", "avg_gap": null, "segment": "Bajo valor"}, {"email": "niegobelen@gmail.com", "name": "Philo cafe", "recency": 224, "frequency": 1, "avg_ticket": 85794, "total_revenue": 85794, "last_date": "2025-09-09", "avg_gap": null, "segment": "Bajo valor"}, {"email": "belen@philosopheat.com.ar", "name": "PHILO CAFE NUÑEZ", "recency": 224, "frequency": 1, "avg_ticket": 97109, "total_revenue": 97109, "last_date": "2025-09-09", "avg_gap": null, "segment": "Bajo valor"}, {"email": "todo_suelto@hotmail.com", "name": "Mi viejo almacén todo suelto", "recency": 224, "frequency": 2, "avg_ticket": 229862, "total_revenue": 459725, "last_date": "2025-09-09", "avg_gap": 71.0, "segment": "Alto potencial"}, {"email": "hernanfcid@gmail.com", "name": "TRES CERO DOS SRL", "recency": 226, "frequency": 2, "avg_ticket": 82396, "total_revenue": 164792, "last_date": "2025-09-07", "avg_gap": 94.0, "segment": "En riesgo"}, {"email": "gabrielaafonso15@hotmail.com", "name": "Gabriela Afonso", "recency": 226, "frequency": 2, "avg_ticket": 173705, "total_revenue": 347410, "last_date": "2025-09-07", "avg_gap": 219.0, "segment": "En riesgo"}, {"email": "jorgerodri.silva@gmail.com", "name": "Jorge Rodriguez", "recency": 228, "frequency": 6, "avg_ticket": 74646, "total_revenue": 447877, "last_date": "2025-09-05", "avg_gap": 44.2, "segment": "En riesgo"}, {"email": "anap739@hotmail.com", "name": "Ana Peralta", "recency": 229, "frequency": 2, "avg_ticket": 176537, "total_revenue": 353075, "last_date": "2025-09-04", "avg_gap": 106.0, "segment": "En riesgo"}, {"email": "hola@vhome.store", "name": "Juan Diego Schneider", "recency": 230, "frequency": 1, "avg_ticket": 186219, "total_revenue": 186219, "last_date": "2025-09-03", "avg_gap": null, "segment": "Bajo valor"}, {"email": "maison.dupain29@gmail.com", "name": "Maison Du Pain", "recency": 231, "frequency": 3, "avg_ticket": 98747, "total_revenue": 296241, "last_date": "2025-09-02", "avg_gap": 52.5, "segment": "En riesgo"}, {"email": "marielacaravario@gmail.com", "name": "Nancito cafe", "recency": 231, "frequency": 3, "avg_ticket": 74337, "total_revenue": 223012, "last_date": "2025-09-02", "avg_gap": 52.0, "segment": "En riesgo"}, {"email": "pedidosesmeralda130@gmail.com", "name": "Gourmand W SAS", "recency": 235, "frequency": 11, "avg_ticket": 134297, "total_revenue": 1477262, "last_date": "2025-08-29", "avg_gap": 26.7, "segment": "En riesgo"}, {"email": "pueyomatias@gmail.com", "name": "Emprendiemitnos Textiles vientos del Sur SAS", "recency": 237, "frequency": 1, "avg_ticket": 295535, "total_revenue": 295535, "last_date": "2025-08-27", "avg_gap": null, "segment": "Alto potencial"}, {"email": "ailingonzalez.grillresto@gmail.com", "name": "la consentida", "recency": 239, "frequency": 4, "avg_ticket": 39283, "total_revenue": 157131, "last_date": "2025-08-25", "avg_gap": 39.7, "segment": "En riesgo"}, {"email": "mariainescoll@yahoo.com", "name": "22227203", "recency": 242, "frequency": 1, "avg_ticket": 100958, "total_revenue": 100958, "last_date": "2025-08-22", "avg_gap": null, "segment": "Bajo valor"}, {"email": "contacto@dosiscafeatemporal.com", "name": "Joaquin Perez", "recency": 242, "frequency": 2, "avg_ticket": 94871, "total_revenue": 189741, "last_date": "2025-08-22", "avg_gap": 190.0, "segment": "Dormidos"}, {"email": "luchoremiro@elpatacon.com", "name": "REQUIN SRL", "recency": 243, "frequency": 2, "avg_ticket": 80242, "total_revenue": 160485, "last_date": "2025-08-21", "avg_gap": 135.0, "segment": "Dormidos"}, {"email": "mariafrighi@hotmail.co.uk", "name": "Vianne Chocolates", "recency": 244, "frequency": 2, "avg_ticket": 380939, "total_revenue": 761878, "last_date": "2025-08-20", "avg_gap": 161.0, "segment": "Alto potencial"}, {"email": "administracion@mantonietta.com.ar", "name": "Grupo Antonietta S.A.", "recency": 245, "frequency": 3, "avg_ticket": 69089, "total_revenue": 207268, "last_date": "2025-08-19", "avg_gap": 108.5, "segment": "Dormidos"}, {"email": "admin@carteraslucaya.com.ar", "name": "PEAK POWER SRL", "recency": 245, "frequency": 1, "avg_ticket": 99685, "total_revenue": 99685, "last_date": "2025-08-19", "avg_gap": null, "segment": "Bajo valor"}, {"email": "hugojuncal@hotmail.com", "name": "la caffetteria", "recency": 246, "frequency": 2, "avg_ticket": 157241, "total_revenue": 314481, "last_date": "2025-08-18", "avg_gap": 118.0, "segment": "Dormidos"}, {"email": "eloy@cafedelirante.com.ar", "name": "Café Delirante", "recency": 249, "frequency": 4, "avg_ticket": 426625, "total_revenue": 1706501, "last_date": "2025-08-15", "avg_gap": 78.0, "segment": "Dormidos"}, {"email": "gisela@nicepeople.com.ar", "name": "Nicepeople SRL", "recency": 250, "frequency": 1, "avg_ticket": 52828, "total_revenue": 52828, "last_date": "2025-08-14", "avg_gap": null, "segment": "Bajo valor"}, {"email": "fats.cafe.2024@gmail.com", "name": "Fats Cafe SRL", "recency": 251, "frequency": 1, "avg_ticket": 106049, "total_revenue": 106049, "last_date": "2025-08-13", "avg_gap": null, "segment": "Bajo valor"}, {"email": "vickybianchi97@gmail.com", "name": "1890 cafe y resto", "recency": 252, "frequency": 1, "avg_ticket": 200936, "total_revenue": 200936, "last_date": "2025-08-12", "avg_gap": null, "segment": "Alto potencial"}, {"email": "dhcaballito@gmail.com", "name": "Dulce Hora", "recency": 253, "frequency": 1, "avg_ticket": 47102, "total_revenue": 47102, "last_date": "2025-08-11", "avg_gap": null, "segment": "Bajo valor"}, {"email": "negomartinez@hotmail.com", "name": "Aromas y sabores by Lucia", "recency": 255, "frequency": 1, "avg_ticket": 335274, "total_revenue": 335274, "last_date": "2025-08-09", "avg_gap": null, "segment": "Alto potencial"}, {"email": "carolinagaitan@aucam.com.ar", "name": "Aucam Automotores S.A", "recency": 256, "frequency": 1, "avg_ticket": 70357, "total_revenue": 70357, "last_date": "2025-08-08", "avg_gap": null, "segment": "Bajo valor"}, {"email": "familiadelvino@yahoo.com.ar", "name": "La vinoteca", "recency": 257, "frequency": 1, "avg_ticket": 147584, "total_revenue": 147584, "last_date": "2025-08-07", "avg_gap": null, "segment": "Bajo valor"}, {"email": "impautasso@hotmail.com", "name": "Isabella resto bar", "recency": 257, "frequency": 1, "avg_ticket": 126118, "total_revenue": 126118, "last_date": "2025-08-07", "avg_gap": null, "segment": "Bajo valor"}, {"email": "vagnonihnos@gmail.com", "name": "Vagnoni Hermanos S.A", "recency": 257, "frequency": 1, "avg_ticket": 217784, "total_revenue": 217784, "last_date": "2025-08-07", "avg_gap": null, "segment": "Alto potencial"}, {"email": "dulcekaia.info@gmail.com", "name": "Dulce Kaia", "recency": 263, "frequency": 1, "avg_ticket": 112549, "total_revenue": 112549, "last_date": "2025-08-01", "avg_gap": null, "segment": "Bajo valor"}, {"email": "pumanireco@gmail.com", "name": "Dilek", "recency": 263, "frequency": 1, "avg_ticket": 126300, "total_revenue": 126300, "last_date": "2025-08-01", "avg_gap": null, "segment": "Bajo valor"}, {"email": "joelcentineo@hotmail.com", "name": "Bonacenti", "recency": 265, "frequency": 1, "avg_ticket": 96986, "total_revenue": 96986, "last_date": "2025-07-30", "avg_gap": null, "segment": "Bajo valor"}, {"email": "perettiagus@gmail.com", "name": "TENTACIÓN IBÉRICA", "recency": 265, "frequency": 1, "avg_ticket": 36405, "total_revenue": 36405, "last_date": "2025-07-30", "avg_gap": null, "segment": "Bajo valor"}, {"email": "pilarselvatica@gmail.com", "name": "PALMAS FOOD SRL", "recency": 266, "frequency": 1, "avg_ticket": 25310, "total_revenue": 25310, "last_date": "2025-07-29", "avg_gap": null, "segment": "Bajo valor"}, {"email": "bodegondevoto@gmail.com", "name": "Bodegon Devoto", "recency": 266, "frequency": 1, "avg_ticket": 81598, "total_revenue": 81598, "last_date": "2025-07-29", "avg_gap": null, "segment": "Bajo valor"}, {"email": "camiandrianisanz@gmail.com", "name": "Let it V Let It V", "recency": 267, "frequency": 3, "avg_ticket": 88261, "total_revenue": 264782, "last_date": "2025-07-28", "avg_gap": 41.0, "segment": "Dormidos"}, {"email": "simonsimko@gmail.com", "name": "Simkolate", "recency": 267, "frequency": 1, "avg_ticket": 90970, "total_revenue": 90970, "last_date": "2025-07-28", "avg_gap": null, "segment": "Bajo valor"}, {"email": "dalebor@gmail.com", "name": "La Gale", "recency": 267, "frequency": 1, "avg_ticket": 108466, "total_revenue": 108466, "last_date": "2025-07-28", "avg_gap": null, "segment": "Bajo valor"}, {"email": "mabelvince63@gmail.com", "name": "Mabel Vince", "recency": 267, "frequency": 1, "avg_ticket": 100895, "total_revenue": 100895, "last_date": "2025-07-28", "avg_gap": null, "segment": "Bajo valor"}, {"email": "nazarenagomez1996@gmail.com", "name": "GINO VISCONTI", "recency": 270, "frequency": 1, "avg_ticket": 155077, "total_revenue": 155077, "last_date": "2025-07-25", "avg_gap": null, "segment": "Bajo valor"}, {"email": "stumpy.mendoza@gmail.com", "name": "stumpy", "recency": 272, "frequency": 1, "avg_ticket": 72893, "total_revenue": 72893, "last_date": "2025-07-23", "avg_gap": null, "segment": "Bajo valor"}, {"email": "noelinar@gmail.com", "name": "Noelina Romagnoli", "recency": 272, "frequency": 1, "avg_ticket": 220299, "total_revenue": 220299, "last_date": "2025-07-23", "avg_gap": null, "segment": "Alto potencial"}, {"email": "nexus.cafe@grupofaroverde.com", "name": "BAHMS S.A", "recency": 273, "frequency": 1, "avg_ticket": 100216, "total_revenue": 100216, "last_date": "2025-07-22", "avg_gap": null, "segment": "Bajo valor"}, {"email": "nubecafe2025@hotmail.com", "name": "campoluogo", "recency": 274, "frequency": 3, "avg_ticket": 78068, "total_revenue": 234205, "last_date": "2025-07-21", "avg_gap": 49.0, "segment": "Dormidos"}, {"email": "magustinagonzalez1@gmail.com", "name": "Chloë", "recency": 277, "frequency": 2, "avg_ticket": 339197, "total_revenue": 678395, "last_date": "2025-07-18", "avg_gap": 121.0, "segment": "Alto potencial"}, {"email": "claudiawalko@gmail.com", "name": "nuevos proyectos s.r.l.", "recency": 279, "frequency": 2, "avg_ticket": 592843, "total_revenue": 1185686, "last_date": "2025-07-16", "avg_gap": 71.0, "segment": "Alto potencial"}, {"email": "daianagonzalezcastellsaguer@gmail.com", "name": "Daiana c", "recency": 280, "frequency": 1, "avg_ticket": 79901, "total_revenue": 79901, "last_date": "2025-07-15", "avg_gap": null, "segment": "Bajo valor"}, {"email": "julieta_estefano@hotmail.com", "name": "Stefano desing", "recency": 287, "frequency": 1, "avg_ticket": 95061, "total_revenue": 95061, "last_date": "2025-07-08", "avg_gap": null, "segment": "Bajo valor"}, {"email": "fenixcafeteriadeespecialidad@gmail.com", "name": "fenix cafe de especialidad", "recency": 287, "frequency": 1, "avg_ticket": 107429, "total_revenue": 107429, "last_date": "2025-07-08", "avg_gap": null, "segment": "Bajo valor"}, {"email": "lauramartorell@gmail.com", "name": "LA PETITE", "recency": 287, "frequency": 1, "avg_ticket": 98152, "total_revenue": 98152, "last_date": "2025-07-08", "avg_gap": null, "segment": "Bajo valor"}, {"email": "stanislav.bagriy@gmail.com", "name": "Cafeses de Especialidad", "recency": 288, "frequency": 1, "avg_ticket": 108224, "total_revenue": 108224, "last_date": "2025-07-07", "avg_gap": null, "segment": "Bajo valor"}, {"email": "beamar460@gmail.com", "name": "Luna Huana", "recency": 293, "frequency": 1, "avg_ticket": 242236, "total_revenue": 242236, "last_date": "2025-07-02", "avg_gap": null, "segment": "Alto potencial"}, {"email": "juan@pajaroswines.com", "name": "ASQUETA SANCHEZ JUAN MIGUEL", "recency": 293, "frequency": 1, "avg_ticket": 51622, "total_revenue": 51622, "last_date": "2025-07-02", "avg_gap": null, "segment": "Bajo valor"}, {"email": "birniemartin@gmail.com", "name": "Martin Birnie", "recency": 293, "frequency": 3, "avg_ticket": 85824, "total_revenue": 257472, "last_date": "2025-07-02", "avg_gap": 84.0, "segment": "Dormidos"}, {"email": "mariel.ka1976@gmail.com", "name": "la parada fiambrera", "recency": 299, "frequency": 1, "avg_ticket": 240306, "total_revenue": 240306, "last_date": "2025-06-26", "avg_gap": null, "segment": "Alto potencial"}, {"email": "saetacafe@gmail.com", "name": "Saeta café", "recency": 300, "frequency": 1, "avg_ticket": 156901, "total_revenue": 156901, "last_date": "2025-06-25", "avg_gap": null, "segment": "Bajo valor"}, {"email": "estebanlgibson@gmail.com", "name": "Tamagochi", "recency": 301, "frequency": 1, "avg_ticket": 74095, "total_revenue": 74095, "last_date": "2025-06-24", "avg_gap": null, "segment": "Bajo valor"}, {"email": "chemariacafe@gmail.com", "name": "Che Maria café&resto", "recency": 302, "frequency": 1, "avg_ticket": 195359, "total_revenue": 195359, "last_date": "2025-06-23", "avg_gap": null, "segment": "Alto potencial"}, {"email": "ginacerrano@hotmail.com", "name": "Farmacia Cerrano Rosso", "recency": 307, "frequency": 1, "avg_ticket": 195289, "total_revenue": 195289, "last_date": "2025-06-18", "avg_gap": null, "segment": "Alto potencial"}, {"email": "okadamara@gmail.com", "name": "Bellaccomo", "recency": 315, "frequency": 1, "avg_ticket": 234790, "total_revenue": 234790, "last_date": "2025-06-10", "avg_gap": null, "segment": "Alto potencial"}, {"email": "pagosshafe@gmail.com", "name": "SHAFE ALMACEN", "recency": 320, "frequency": 1, "avg_ticket": 192565, "total_revenue": 192565, "last_date": "2025-06-05", "avg_gap": null, "segment": "Alto potencial"}, {"email": "pedidos@madapatisserie.com", "name": "MADA PATI SRL", "recency": 321, "frequency": 1, "avg_ticket": 74642, "total_revenue": 74642, "last_date": "2025-06-04", "avg_gap": null, "segment": "Bajo valor"}, {"email": "unsertraum3@gmail.com", "name": "Unser Traum SRL", "recency": 322, "frequency": 1, "avg_ticket": 176300, "total_revenue": 176300, "last_date": "2025-06-03", "avg_gap": null, "segment": "Bajo valor"}, {"email": "marianosaig@hotmail.com", "name": "Paz Café", "recency": 322, "frequency": 1, "avg_ticket": 179264, "total_revenue": 179264, "last_date": "2025-06-03", "avg_gap": null, "segment": "Bajo valor"}, {"email": "bell.guarnieri@hotmail.com", "name": "1890 cafe resto", "recency": 324, "frequency": 1, "avg_ticket": 174666, "total_revenue": 174666, "last_date": "2025-06-01", "avg_gap": null, "segment": "Bajo valor"}, {"email": "sebaperge@gmail.com", "name": "La vida es una fiesta s.a", "recency": 327, "frequency": 2, "avg_ticket": 181763, "total_revenue": 363525, "last_date": "2025-05-29", "avg_gap": 24.0, "segment": "Dormidos"}, {"email": "cajagdm@gmail.com", "name": "Garcia Del Mar", "recency": 329, "frequency": 2, "avg_ticket": 73932, "total_revenue": 147864, "last_date": "2025-05-27", "avg_gap": 158.0, "segment": "Dormidos"}, {"email": "eventos@nutcatering.com", "name": "Natalia Nut Catering", "recency": 333, "frequency": 1, "avg_ticket": 59158, "total_revenue": 59158, "last_date": "2025-05-23", "avg_gap": null, "segment": "Bajo valor"}, {"email": "beenaturemarket@gmail.com", "name": "Marianela Azich", "recency": 340, "frequency": 2, "avg_ticket": 195846, "total_revenue": 391692, "last_date": "2025-05-16", "avg_gap": 144.0, "segment": "Alto potencial"}, {"email": "compras@quma.com.ar", "name": "QUMA", "recency": 342, "frequency": 1, "avg_ticket": 76685, "total_revenue": 76685, "last_date": "2025-05-14", "avg_gap": null, "segment": "Bajo valor"}, {"email": "candelariaacafe@gmail.com", "name": "Rocio Montiel", "recency": 343, "frequency": 1, "avg_ticket": 70283, "total_revenue": 70283, "last_date": "2025-05-13", "avg_gap": null, "segment": "Bajo valor"}, {"email": "marielamendez@bycgastronomia.com", "name": "Mariela Mendez", "recency": 343, "frequency": 1, "avg_ticket": 61061, "total_revenue": 61061, "last_date": "2025-05-13", "avg_gap": null, "segment": "Bajo valor"}, {"email": "eugesotol28@gmail.com", "name": "Espacio siente", "recency": 348, "frequency": 2, "avg_ticket": 98738, "total_revenue": 197477, "last_date": "2025-05-08", "avg_gap": 2.0, "segment": "Dormidos"}, {"email": "compras.bibular@gmail.com", "name": "Bulebar SRL", "recency": 351, "frequency": 7, "avg_ticket": 96365, "total_revenue": 674554, "last_date": "2025-05-05", "avg_gap": 18.2, "segment": "Dormidos"}, {"email": "cavatinta20@gmail.com", "name": "CIMEIRA SAS", "recency": 354, "frequency": 1, "avg_ticket": 78687, "total_revenue": 78687, "last_date": "2025-05-02", "avg_gap": null, "segment": "Bajo valor"}, {"email": "jeresperandini@gmail.com", "name": "Refugio Bar&Café", "recency": 358, "frequency": 2, "avg_ticket": 112653, "total_revenue": 225307, "last_date": "2025-04-28", "avg_gap": 60.0, "segment": "Dormidos"}, {"email": "andysbakeshopsi@gmail.com", "name": "Brooklyn Bakery", "recency": 364, "frequency": 1, "avg_ticket": 39071, "total_revenue": 39071, "last_date": "2025-04-22", "avg_gap": null, "segment": "Bajo valor"}, {"email": "vagnoni@dxred.com.ar", "name": "Vagnoni Hermanos S.A", "recency": 365, "frequency": 1, "avg_ticket": 245269, "total_revenue": 245269, "last_date": "2025-04-21", "avg_gap": null, "segment": "Alto potencial"}, {"email": "jantolini@uell.ai", "name": "International Health Services Argentina SA", "recency": 365, "frequency": 2, "avg_ticket": 96377, "total_revenue": 192754, "last_date": "2025-04-21", "avg_gap": 13.0, "segment": "Dormidos"}, {"email": "bbracco@centrocharles.com.ar", "name": "Centro Oftalmológico Dr. Charles", "recency": 370, "frequency": 1, "avg_ticket": 71023, "total_revenue": 71023, "last_date": "2025-04-16", "avg_gap": null, "segment": "Bajo valor"}, {"email": "keproductocafe@gmail.com", "name": "Keproducto café", "recency": 370, "frequency": 1, "avg_ticket": 77362, "total_revenue": 77362, "last_date": "2025-04-16", "avg_gap": null, "segment": "Bajo valor"}, {"email": "carlosbenvenutto@gmail.com", "name": "Estancia La Bandada", "recency": 374, "frequency": 2, "avg_ticket": 80241, "total_revenue": 160482, "last_date": "2025-04-12", "avg_gap": 72.0, "segment": "Dormidos"}, {"email": "carolinamolinarua@gmail.com", "name": "Paseo136", "recency": 376, "frequency": 1, "avg_ticket": 151983, "total_revenue": 151983, "last_date": "2025-04-10", "avg_gap": null, "segment": "Bajo valor"}, {"email": "panquisnet@gmail.com", "name": "QUINOA QUEEN", "recency": 378, "frequency": 1, "avg_ticket": 190580, "total_revenue": 190580, "last_date": "2025-04-08", "avg_gap": null, "segment": "Alto potencial"}, {"email": "yesicaustarroz@hotmail.com", "name": "Alfonsina Pausa Literaria", "recency": 379, "frequency": 1, "avg_ticket": 234089, "total_revenue": 234089, "last_date": "2025-04-07", "avg_gap": null, "segment": "Alto potencial"}, {"email": "arevalodarwinve@gmail.com", "name": "Bien querer Florido", "recency": 379, "frequency": 2, "avg_ticket": 170724, "total_revenue": 341447, "last_date": "2025-04-07", "avg_gap": 41.0, "segment": "Dormidos"}, {"email": "galove2089@hotmail.com", "name": "Gaboscakes", "recency": 386, "frequency": 1, "avg_ticket": 184200, "total_revenue": 184200, "last_date": "2025-03-31", "avg_gap": null, "segment": "Bajo valor"}, {"email": "info@cascanuecesarg.com", "name": "Cascanueces", "recency": 389, "frequency": 1, "avg_ticket": 100604, "total_revenue": 100604, "last_date": "2025-03-28", "avg_gap": null, "segment": "Bajo valor"}, {"email": "victoriacaravario@gmail.com", "name": "NANCITO", "recency": 392, "frequency": 1, "avg_ticket": 87171, "total_revenue": 87171, "last_date": "2025-03-25", "avg_gap": null, "segment": "Bajo valor"}, {"email": "stumpycoffeepoint@gmail.com", "name": "STUMPY", "recency": 392, "frequency": 1, "avg_ticket": 91272, "total_revenue": 91272, "last_date": "2025-03-25", "avg_gap": null, "segment": "Bajo valor"}, {"email": "selvatica10@gmail.com", "name": "Selvatica Group S.A", "recency": 392, "frequency": 1, "avg_ticket": 44017, "total_revenue": 44017, "last_date": "2025-03-25", "avg_gap": null, "segment": "Bajo valor"}, {"email": "dani.silva.palleres@gmail.com", "name": "ADERN SAS", "recency": 393, "frequency": 1, "avg_ticket": 159411, "total_revenue": 159411, "last_date": "2025-03-24", "avg_gap": null, "segment": "Bajo valor"}, {"email": "info.contigonaif@gmail.com", "name": "Contigo Naif", "recency": 395, "frequency": 1, "avg_ticket": 149497, "total_revenue": 149497, "last_date": "2025-03-22", "avg_gap": null, "segment": "Bajo valor"}, {"email": "maximiliano.langlois@laescondida.house", "name": "El Manzanito SA", "recency": 396, "frequency": 1, "avg_ticket": 383531, "total_revenue": 383531, "last_date": "2025-03-21", "avg_gap": null, "segment": "Alto potencial"}, {"email": "bulnes@scarlett.com.ar", "name": "Scarlett", "recency": 400, "frequency": 1, "avg_ticket": 100120, "total_revenue": 100120, "last_date": "2025-03-17", "avg_gap": null, "segment": "Bajo valor"}, {"email": "info@loloyor.com.ar", "name": "MIRNA BAEZ", "recency": 404, "frequency": 2, "avg_ticket": 90124, "total_revenue": 180249, "last_date": "2025-03-13", "avg_gap": 38.0, "segment": "Dormidos"}, {"email": "operaciones@harperjuice.com", "name": "Harper", "recency": 405, "frequency": 1, "avg_ticket": 31380, "total_revenue": 31380, "last_date": "2025-03-12", "avg_gap": null, "segment": "Bajo valor"}, {"email": "v.borgialli@mandarinapop.com.ar", "name": "Mandarina Pop SRL", "recency": 406, "frequency": 1, "avg_ticket": 53206, "total_revenue": 53206, "last_date": "2025-03-11", "avg_gap": null, "segment": "Bajo valor"}, {"email": "guillermo.savino@labambadeareco.ar", "name": "LA BAMBA DE ARECO SA", "recency": 420, "frequency": 1, "avg_ticket": 1112527, "total_revenue": 1112527, "last_date": "2025-02-25", "avg_gap": null, "segment": "Alto potencial"}, {"email": "ramecoffeeandchill@gmail.com", "name": "33717824909", "recency": 427, "frequency": 1, "avg_ticket": 85428, "total_revenue": 85428, "last_date": "2025-02-18", "avg_gap": null, "segment": "Bajo valor"}, {"email": "eduardo.rosenberg@talbothotels.com", "name": "30705463367", "recency": 447, "frequency": 1, "avg_ticket": 97550, "total_revenue": 97550, "last_date": "2025-01-29", "avg_gap": null, "segment": "Bajo valor"}, {"email": "theo@inti-tea.com", "name": "Theo Casarotti", "recency": 452, "frequency": 1, "avg_ticket": 3151, "total_revenue": 3151, "last_date": "2025-01-24", "avg_gap": null, "segment": "Bajo valor"}, {"email": "juan@inti-tea.com", "name": "Juan Cervo", "recency": 452, "frequency": 5, "avg_ticket": 74762, "total_revenue": 373811, "last_date": "2025-01-24", "avg_gap": 12.8, "segment": "Dormidos"}, {"email": "yesica@ibarazi.com.ar", "name": "kettei srl", "recency": 459, "frequency": 1, "avg_ticket": 66164, "total_revenue": 66164, "last_date": "2025-01-17", "avg_gap": null, "segment": "Bajo valor"}, {"email": "lapirucharestaurant@gmail.com", "name": "20315316627", "recency": 459, "frequency": 1, "avg_ticket": 66851, "total_revenue": 66851, "last_date": "2025-01-17", "avg_gap": null, "segment": "Bajo valor"}, {"email": "kiara.heinrich.t@gmail.com", "name": "2012301203120312", "recency": 460, "frequency": 1, "avg_ticket": 44268, "total_revenue": 44268, "last_date": "2025-01-16", "avg_gap": null, "segment": "Bajo valor"}, {"email": "pablo@ruffocoffee.com", "name": "Pablo Mereta", "recency": 470, "frequency": 1, "avg_ticket": 113268, "total_revenue": 113268, "last_date": "2025-01-06", "avg_gap": null, "segment": "Bajo valor"}, {"email": "trocaderosalta@gmail.com", "name": "30717445089", "recency": 481, "frequency": 1, "avg_ticket": 73483, "total_revenue": 73483, "last_date": "2024-12-26", "avg_gap": null, "segment": "Bajo valor"}, {"email": "profegracesanmar@gmail.com", "name": "27277366504", "recency": 492, "frequency": 1, "avg_ticket": 65776, "total_revenue": 65776, "last_date": "2024-12-15", "avg_gap": null, "segment": "Bajo valor"}, {"email": "buotostadores@gmail.com", "name": "30-71830416-0", "recency": 497, "frequency": 1, "avg_ticket": 83663, "total_revenue": 83663, "last_date": "2024-12-10", "avg_gap": null, "segment": "Bajo valor"}, {"email": "info@fika.com.ar", "name": "Fika ritual urbano", "recency": 498, "frequency": 1, "avg_ticket": 140125, "total_revenue": 140125, "last_date": "2024-12-09", "avg_gap": null, "segment": "Bajo valor"}, {"email": "tortulcielo@gmail.com", "name": "20112009338", "recency": 501, "frequency": 1, "avg_ticket": 178890, "total_revenue": 178890, "last_date": "2024-12-06", "avg_gap": null, "segment": "Bajo valor"}];
+</script>
+</body>
+</html>
